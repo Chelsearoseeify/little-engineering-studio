@@ -31,9 +31,15 @@ components/studio/
   StudioCanvas.tsx       lazy, client-only <Canvas>; lookdev controls
   CameraRig.tsx          camera-controls transitions between view presets
   Lighting.tsx           every light in one place
-  Blockout.tsx           primitive placeholders + shared LAYOUT
+  Room.tsx               floor, walls, arched window (real hole), night view
+  Asset.tsx              generic model loader: fit to size, re-material, round box parts
+  Blockout.tsx           placeholder furniture (+ loads real models as they arrive)
   ProjectPanel.tsx       HTML panel for the monitor
 lib/
+  layout.ts              the room plan: every position in one place
+  assets.ts              model manifest: file, size, material roles, credit
+public/models/           optimized .glb files + CREDITS.md
+scripts/optimize-model.sh  optimize a downloaded .glb for the web
   palette.ts             colors (mirrored in app/globals.css)
   materials.ts           role-based matte materials + clay
   views.ts               camera presets (wide + narrow)

@@ -21,7 +21,12 @@ export const sceneTones = {
   soil: '#4A3A35',
   device: '#3D3446',
   rug: '#C8B2EE',
+  /** Big square carpet: warm, muted, darker border. */
+  carpet: '#D6B5A4',
+  carpetBorder: '#7A5568',
   nightSky: '#4A4C8C',
   moonlight: '#A9B4F0',
   clay: '#D8CCD6',
+  /** Computer case — near-white, a touch warm so it sits in the dusk light. */
+  whitePlastic: '#F2EEEC',
 } as const;

@@ -3,7 +3,7 @@
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { folder, useControls } from 'leva';
 import { palette, sceneTones } from '@/lib/palette';
-import { LAYOUT } from './Blockout';
+import { LAYOUT, MOON_LIGHT_POSITION } from '@/lib/layout';
 
 /**
  * All lights live here so mood changes (and a future day/night mode) touch
@@ -21,8 +21,8 @@ export function Lighting() {
     }),
     moon: folder({
       moonColor: sceneTones.moonlight,
-      moonIntensity: { value: 1.6, min: 0, max: 6, step: 0.05 },
-      shadowRadius: { value: 6, min: 0, max: 20, step: 0.5 },
+      moonIntensity: { value: 2.6, min: 0, max: 6, step: 0.05 },
+      shadowRadius: { value: 3, min: 0, max: 20, step: 0.5 },
     }),
     lamp: folder({
       lampColor: palette.amberGlow,
@@ -38,22 +38,24 @@ export function Lighting() {
     <>
       <hemisphereLight args={[l.skyColor, l.groundColor, l.hemiIntensity]} />
 
-      {/* Moonlight from behind the window side; walls don't cast, so it reaches the desk */}
+      {/* Moonlight from outside the left wall: walls cast shadows, so it only enters through the arched window */}
       <directionalLight
-        position={[3.5, 5, -4]}
+        position={MOON_LIGHT_POSITION}
         color={l.moonColor}
         intensity={l.moonIntensity}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        // The shadow box must cover every visible surface: anything outside it counts as lit,
+        // which would let moonlight "through" the extended walls. 9 m box / 2048 px ≈ 4.4 mm per texel.
+        shadow-mapSize={[2048, 2048]}
         shadow-radius={l.shadowRadius}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
-        shadow-camera-left={-3}
-        shadow-camera-right={3}
-        shadow-camera-top={3}
-        shadow-camera-bottom={-3}
+        shadow-camera-left={-4.5}
+        shadow-camera-right={4.5}
+        shadow-camera-top={4.5}
+        shadow-camera-bottom={-4.5}
         shadow-camera-near={0.5}
-        shadow-camera-far={14}
+        shadow-camera-far={16}
       />
 
       {/* Warm desk lamp. No shadows: a second shadow map is the first thing perf would cut. */}
@@ -67,6 +69,7 @@ export function Lighting() {
       </Environment>
 
       <ContactShadows
+        // Covers the furnished area only (x -2.2..2.2, z -2.2..0.7), not the off-camera extension.
         position={[0, 0.017, -0.75]}
         scale={[4.4, 2.9]}
         resolution={512}

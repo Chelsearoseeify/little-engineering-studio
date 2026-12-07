@@ -1,11 +1,15 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { RoundedBox, useCursor } from '@react-three/drei';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { Quaternion, Vector3 } from 'three';
+import { ASSETS } from '@/lib/assets';
+import { DESK_TOP, LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
 import type { Vec3 } from '@/lib/views';
+import { Asset } from './Asset';
+import { Room } from './Room';
 
 /**
  * Blockout: every object built from rounded primitives, in real-world meters.
@@ -13,21 +17,6 @@ import type { Vec3 } from '@/lib/views';
  * arrive. Each group here is later replaced by an <Asset> with the same
  * position and footprint.
  */
-
-const DESK_TOP = 0.75;
-
-/** Shared layout so lights and camera presets can reference object positions. */
-export const LAYOUT = {
-  room: { width: 4.4, depth: 2.9, wallHeight: 2.8 },
-  desk: { position: [0.15, 0, -1.8] as Vec3, width: 1.5, depth: 0.7 },
-  monitor: { position: [0, DESK_TOP, -1.95] as Vec3 },
-  lamp: { position: [0.8, DESK_TOP, -1.98] as Vec3 },
-  /** World position of the lamp bulb — used by Lighting for the warm light. */
-  lampBulb: [0.58, 1.14, -1.88] as Vec3,
-  chair: { position: [0.05, 0, -1.05] as Vec3, rotationY: 0.35 },
-  plant: { position: [-1.6, 0, -1.65] as Vec3 },
-  window: { position: [1.55, 1.55, -2.19] as Vec3, width: 0.95, height: 1.2 },
-} as const;
 
 interface BlockoutProps {
   materials: Materials;
@@ -38,93 +27,55 @@ export function Blockout({ materials, onSelectMonitor }: BlockoutProps) {
   return (
     <group>
       <Room m={materials} />
-      <Desk m={materials} />
+      {/* Real model; the blockout desk shows while it loads */}
+      <Suspense fallback={<BlockoutDesk m={materials} />}>
+        <Asset spec={ASSETS.deskSetDesk} position={LAYOUT.desk.position} materials={materials} />
+      </Suspense>
       <Monitor m={materials} onSelect={onSelectMonitor} />
+      <Suspense
+        fallback={
+          <RoundedBox args={[0.38, 0.02, 0.13]} radius={0.008} position={[LAYOUT.keyboard.position[0], DESK_TOP + 0.01, LAYOUT.keyboard.position[2]]} material={materials.plastic} castShadow />
+        }
+      >
+        <Asset spec={ASSETS.computerKeyboard} {...LAYOUT.keyboard} materials={materials} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Asset spec={ASSETS.laptop} {...LAYOUT.laptop} materials={materials} />
+      </Suspense>
+      <Suspense fallback={<BlockoutMug m={materials} />}>
+        <Asset spec={ASSETS.coffeeMug} position={LAYOUT.mug.position} materials={materials} />
+      </Suspense>
       <Lamp m={materials} />
-      <Chair m={materials} />
-      <Plant m={materials} />
+      <Suspense fallback={<Chair m={materials} />}>
+        <Asset
+          spec={ASSETS.officeChair}
+          position={LAYOUT.chair.position}
+          rotationY={LAYOUT.chair.rotationY}
+          materials={materials}
+        />
+      </Suspense>
+      <Suspense fallback={<Plant m={materials} />}>
+        <Asset spec={ASSETS.monstera} position={LAYOUT.plant.position} materials={materials} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <HangingChair m={materials} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Asset spec={ASSETS.rhyzomePlant} {...LAYOUT.deskPlant} materials={materials} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Asset spec={ASSETS.indoorPlant} {...LAYOUT.windowPlant} materials={materials} />
+      </Suspense>
     </group>
   );
 }
 
 type PartProps = { m: Materials };
 
-/* ---------------------------------------------------------------- room -- */
-
-function Room({ m }: PartProps) {
-  // Back and left walls sit at x/z = -width/2; the floor only extends as far
-  // forward as the furniture needs, so the camera isn't framing empty floor.
-  const { width, depth, wallHeight } = LAYOUT.room;
-  const half = width / 2;
-  const floorCenterZ = -half + depth / 2;
-  const wall = 0.15;
-  const win = LAYOUT.window;
-
-  return (
-    <group>
-      {/* Floor slab — diorama style, the room floats on the background */}
-      <RoundedBox args={[width, 0.2, depth]} radius={0.04} position={[0, -0.1, floorCenterZ]} material={m.floor} receiveShadow />
-      {/* Walls receive shadows but don't cast them, so moonlight "enters" without a window cut-out */}
-      <RoundedBox
-        args={[width, wallHeight, wall]}
-        radius={0.04}
-        position={[0, wallHeight / 2, -half - wall / 2]}
-        material={m.wall}
-        receiveShadow
-      />
-      <RoundedBox
-        args={[wall, wallHeight, depth + wall]}
-        radius={0.04}
-        position={[-half - wall / 2, wallHeight / 2, floorCenterZ - wall / 2]}
-        material={m.wall}
-        receiveShadow
-      />
-
-      {/* Rug under the chair */}
-      <mesh position={[0.05, 0.008, -1.15]} scale={[1, 1, 0.7]} material={m.rug} receiveShadow>
-        <cylinderGeometry args={[1.05, 1.05, 0.016, 48]} />
-      </mesh>
-
-      {/* Window: night sky plane + cream frame */}
-      <group position={win.position}>
-        <mesh position={[0, 0, 0.005]} material={m.nightSky}>
-          <planeGeometry args={[win.width, win.height]} />
-        </mesh>
-        <mesh position={[0.22, 0.32, 0.01]} material={m.bulb}>
-          <circleGeometry args={[0.07, 32]} />
-        </mesh>
-        <WindowFrame m={m} width={win.width} height={win.height} />
-      </group>
-    </group>
-  );
-}
-
-function WindowFrame({ m, width, height }: PartProps & { width: number; height: number }) {
-  const bar = 0.06;
-  const depth = 0.07;
-  return (
-    <group position={[0, 0, depth / 2]}>
-      <RoundedBox args={[width + bar, bar, depth]} radius={0.015} position={[0, height / 2, 0]} material={m.plastic} />
-      <RoundedBox args={[width + bar, bar, depth]} radius={0.015} position={[0, -height / 2, 0]} material={m.plastic} />
-      <RoundedBox args={[bar, height, depth]} radius={0.015} position={[-width / 2, 0, 0]} material={m.plastic} />
-      <RoundedBox args={[bar, height, depth]} radius={0.015} position={[width / 2, 0, 0]} material={m.plastic} />
-      <RoundedBox args={[bar * 0.6, height, depth * 0.8]} radius={0.01} position={[0, 0, 0]} material={m.plastic} />
-      <RoundedBox args={[width, bar * 0.6, depth * 0.8]} radius={0.01} position={[0, 0.1, 0]} material={m.plastic} />
-      {/* Sill */}
-      <RoundedBox
-        args={[width + 0.2, 0.05, 0.18]}
-        radius={0.02}
-        position={[0, -height / 2 - 0.04, 0.06]}
-        material={m.plastic}
-        castShadow
-      />
-    </group>
-  );
-}
-
 /* ---------------------------------------------------------------- desk -- */
 
-function Desk({ m }: PartProps) {
+/** Placeholder desk — shown while the real model loads. */
+function BlockoutDesk({ m }: PartProps) {
   const { position, width, depth } = LAYOUT.desk;
   const legH = DESK_TOP - 0.05;
   const drawerW = 0.4;
@@ -181,8 +132,19 @@ function Monitor({ m, onSelect }: PartProps & { onSelect: () => void }) {
   };
 
   return (
+    <group onClick={handleClick} onPointerOver={setHover(true)} onPointerOut={setHover(false)}>
+      <Suspense fallback={<BlockoutMonitor m={m} />}>
+        <Asset spec={ASSETS.computerMonitor} {...LAYOUT.monitor} materials={m} />
+      </Suspense>
+    </group>
+  );
+}
+
+/** Placeholder monitor — shown while the real model loads. */
+function BlockoutMonitor({ m }: PartProps) {
+  return (
     <group position={LAYOUT.monitor.position}>
-      <group onClick={handleClick} onPointerOver={setHover(true)} onPointerOut={setHover(false)}>
+      <group>
         <RoundedBox args={[0.22, 0.015, 0.15]} radius={0.006} position={[0, 0.0075, -0.02]} material={m.device} castShadow />
         <RoundedBox args={[0.05, 0.22, 0.03]} radius={0.012} position={[0, 0.12, -0.04]} material={m.device} castShadow />
         <RoundedBox args={[0.64, 0.4, 0.035]} radius={0.015} position={[0, 0.34, 0]} material={m.device} castShadow />
@@ -190,16 +152,22 @@ function Monitor({ m, onSelect }: PartProps & { onSelect: () => void }) {
           <planeGeometry args={[0.6, 0.355]} />
         </mesh>
       </group>
-      {/* Keyboard + mug: small props that sell the scale */}
-      <RoundedBox args={[0.38, 0.02, 0.13]} radius={0.008} position={[0, 0.01, 0.3]} material={m.plastic} castShadow />
-      <group position={[0.42, 0, 0.32]}>
-        <mesh position={[0, 0.045, 0]} material={m.ceramic} castShadow>
-          <cylinderGeometry args={[0.038, 0.034, 0.09, 24]} />
-        </mesh>
-        <mesh position={[0.042, 0.047, 0]} material={m.ceramic}>
-          <torusGeometry args={[0.022, 0.007, 8, 16]} />
-        </mesh>
-      </group>
+    </group>
+  );
+}
+
+/* ----------------------------------------------------------------- mug -- */
+
+/** Placeholder mug — shown while the real model loads. */
+function BlockoutMug({ m }: PartProps) {
+  return (
+    <group position={LAYOUT.mug.position}>
+      <mesh position={[0, 0.045, 0]} material={m.ceramic} castShadow>
+        <cylinderGeometry args={[0.038, 0.034, 0.09, 24]} />
+      </mesh>
+      <mesh position={[0.042, 0.047, 0]} material={m.ceramic}>
+        <torusGeometry args={[0.022, 0.007, 8, 16]} />
+      </mesh>
     </group>
   );
 }
@@ -288,6 +256,26 @@ function Chair({ m }: PartProps) {
         castShadow
         receiveShadow
       />
+    </group>
+  );
+}
+
+/* ------------------------------------------------------- hanging chair -- */
+
+/** Hook position relative to the fitted model's bottom-center pivot (from the source file). */
+const HANGING_CHAIR_HOOK: Vec3 = [0, 2.25, -0.087];
+
+function HangingChair({ m }: PartProps) {
+  const { position, rotationY } = LAYOUT.hangingChair;
+  const [hx, hy, hz] = HANGING_CHAIR_HOOK;
+  // Rope from the hook up to the top of the walls (the camera never sees the ceiling).
+  const ropeLength = LAYOUT.room.wallHeight - position[1] - hy;
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <Asset spec={ASSETS.hangingChair} position={[0, 0, 0]} materials={m} />
+      <mesh position={[hx, hy + ropeLength / 2, hz]} material={m.wood} castShadow>
+        <cylinderGeometry args={[0.012, 0.012, ropeLength, 8]} />
+      </mesh>
     </group>
   );
 }

@@ -18,11 +18,14 @@ export const NARROW_ASPECT = 0.75;
  */
 export const views = {
   overview: {
-    // Target sits screen-left of the desk so the room frames on the right, next to the intro text.
-    position: [4.6, 4.26, 4.67],
-    target: [-0.53, 0.8, -0.87],
-    // Portrait: centered, pulled back, room pushed into the upper half above the intro text.
-    narrow: { position: [10.36, 6.08, 9.52], target: [0.18, -0.8, -1.48] },
+    // Close, immersive framing: the arched window sits behind the intro text
+    // (arch top may crop slightly), desk and lamp fully visible on the right.
+    // Solved by projecting the arch outline and desk corners for candidate poses,
+    // valid for every desktop aspect from 4:3 to 2:1.
+    position: [3.53, 4.15, 3.47],
+    target: [-0.6, 1.36, -1.0],
+    // Portrait: desk, lamp and part of the window in the top half, above the intro text.
+    narrow: { position: [8.34, 5.28, 7.86], target: [-0.21, -0.5, -1.39] },
   },
   monitor: {
     // Target offset right so the monitor sits left of the HTML panel. Raised so
