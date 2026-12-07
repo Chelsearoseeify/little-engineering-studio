@@ -28,6 +28,11 @@ export interface AssetSpec {
   cutout?: readonly string[];
   /** Rotation (radians, around Y) applied before fitting, if the model's front isn't +z. */
   rotationY?: number;
+  /**
+   * Extra rotation (radians, XYZ Euler) applied before fitting, for models whose
+   * up axis isn't +y. With it, `fit` sizes refer to the re-oriented model.
+   */
+  rotation?: readonly [number, number, number];
   credit: { title: string; author: string; source: string; license: string };
 }
 
@@ -224,6 +229,80 @@ export const ASSETS = {
       title: 'Laptop',
       author: 'Oleg Muzyka',
       source: 'https://sketchfab.com/3d-models/laptop-5ee15da877a84df3aade63344d9fc1a4',
+      license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
+    },
+  },
+  /**
+   * Floor cushions under the window: one model, two colors (one spec per color).
+   * Simplified offline from 8.4k to ~3k tris (gltf-transform simplify --ratio 0.35).
+   */
+  floorCushionCream: {
+    url: '/models/floor-cushion.glb',
+    fit: { width: 0.5 },
+    materials: { '*': 'cushion' },
+    credit: {
+      title: 'CUSHION 3',
+      author: 'Daniel.Orlando.Tapia',
+      source: 'https://sketchfab.com/3d-models/cushion-3-c7701400e97a4c8eb736945613a4cc54',
+      license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
+    },
+  },
+  floorCushionMauve: {
+    url: '/models/floor-cushion.glb',
+    fit: { width: 0.5 },
+    materials: { '*': 'fabric' },
+    credit: {
+      title: 'CUSHION 3',
+      author: 'Daniel.Orlando.Tapia',
+      source: 'https://sketchfab.com/3d-models/cushion-3-c7701400e97a4c8eb736945613a4cc54',
+      license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
+    },
+  },
+  /**
+   * Pink headphones. Not in scene (removed from the desk). Backdrop plane removed (scripts/keep-meshes.mjs),
+   * then welded + simplified offline from ~269k to ~8k tris (the ear cushions
+   * were ~250k on their own).
+   */
+  pinkHeadphones: {
+    url: '/models/pink-headphones.glb',
+    // Source stands upright (band up, ear axis = x): lay it flat on its back, band toward -z.
+    rotation: [-Math.PI / 2, 0, 0],
+    fit: { width: 0.19 },
+    materials: { Base: 'rosePlastic', Cush: 'cushion', '*': 'device' },
+    credit: {
+      title: 'Pink Headphones',
+      author: 'TaSeen',
+      source: 'https://sketchfab.com/3d-models/pink-headphones-845594dd64794ae0bc10239bb3990734',
+      license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
+    },
+  },
+  /**
+   * Open spiral notepad with a pen and two stickers. Welded + simplified offline
+   * from ~77k to ~6k tris. Already in meters (≈ 33 × 22 cm incl. the pen).
+   * Identical materials get merged when optimizing, so roles key off node names.
+   * Stickers lose their printed art (textures unused) and read as small colored labels.
+   */
+  notepad: {
+    url: '/models/notepad.glb',
+    fit: { width: 0.32 },
+    materials: {
+      Object_8: 'leaf', // cover
+      Object_24: 'device', // spiral binding
+      Object_14: 'rosePlastic', // tab on the left page
+      Object_44: 'lampShade', // tab on the right page
+      Object_10: 'blanket', // hand sticker
+      Object_26: 'ceramic', // star sticker
+      Object_28: 'lampShade', // pen body
+      Object_36: 'device', // pen grip
+      Object_30: 'whitePlastic', // pen tip
+      Object_32: 'whitePlastic',
+      Object_34: 'whitePlastic', // pen label
+      '*': 'paper', // pages, perforation, page edges
+    },
+    credit: {
+      title: 'Office decor notepad',
+      author: 'Chenchanchong',
+      source: 'https://sketchfab.com/3d-models/office-decor-notepad-9fa709af7b10416e89930e1c00dc597a',
       license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
     },
   },

@@ -39,22 +39,61 @@ export const LAYOUT = {
   /** Laptop right of the monitor, turned a little toward the chair. */
   laptop: { position: [0.5, DESK_TOP, -1.9] as Vec3, rotationY: -0.35 },
   lamp: { position: [0.8, DESK_TOP, -1.98] as Vec3 },
+  /** Tripod floor lamp between the hanging chair and the desk (built in Blockout.tsx). */
+  floorLamp: { position: [-1.0, 0, -1.95] as Vec3 },
+  /** Open notepad with its pen, front-left of the keyboard. */
+  notepad: { position: [-0.44, DESK_TOP, -1.6] as Vec3, rotationY: 0.2 },
+  /** Pen cup at the back-left corner, beside the desk plant. */
+  penCup: { position: [-0.62, DESK_TOP, -1.8] as Vec3 },
   /** Right of the keyboard (was the blockout mug inside the monitor group). */
   mug: { position: [0.42, DESK_TOP, -1.63] as Vec3 },
   /** World position of the lamp bulb — used by Lighting for the warm light. */
   lampBulb: [0.58, 1.14, -1.88] as Vec3,
+  /** Floor lamp bulb, relative to LAYOUT.floorLamp.position — used by Lighting. */
+  floorLampBulb: [0, 1.36, 0] as Vec3,
   chair: { position: [0.05, 0, -1.05] as Vec3, rotationY: 0.35 },
   /** Monstera on the floor, right of the desk (desk right edge x ≈ 1.01). */
   plant: { position: [1.35, 0, -1.95] as Vec3 },
   /** Small plant on the desk, left of the monitor. */
   deskPlant: { position: [-0.5, DESK_TOP, -1.98] as Vec3, rotationY: 0.4 },
-  /** On the window sill (top at window.sill, board center x ≈ -2.07, runs z -1.61..0.91), at its front/left-on-screen end. */
-  windowPlant: { position: [-2.06, 0.42, 0.62] as Vec3, rotationY: 0 },
+  /** On the window sill (top at window.sill, board x -2.22..-2.06, runs z -1.61..0.91), at its front/left-on-screen end. */
+  windowPlant: { position: [-2.14, 0.42, 0.62] as Vec3, rotationY: 0 },
+  /** Two floor cushions under the window, overlapping a little. */
+  floorCushions: [
+    { position: [-1.85, 0, -0.5] as Vec3, rotationY: 0.3 },
+    { position: [-1.8, 0, -0.02] as Vec3, rotationY: -0.45 },
+  ],
+  /**
+   * Back-wall decor above the desk (wall face at z = room.back). x/y are the
+   * center on the wall, sizes in meters.
+   */
+  pinboard: { x: -0.1, y: 1.68, width: 0.9, height: 0.6 },
+  /** Framed poster on the back wall behind the hanging chair, top kept under the string lights. */
+  poster: { x: -1.5, y: 1.75, width: 0.5, height: 0.7 },
+  /** Floating shelves: one board per height in `ys`. */
+  shelves: { x: 0.78, ys: [1.45, 1.85], width: 0.7, depth: 0.2 },
+  /**
+   * String lights: the wire hangs between consecutive anchors (on the back wall,
+   * a few cm in front of it). Each span sags `sagPerMeter` × its length in the
+   * middle; bulbs every `bulbSpacing` m. First span runs behind the hanging chair.
+   */
+  stringLights: {
+    anchors: [
+      [-2.12, 2.45, -2.17],
+      [-1.0, 2.45, -2.17],
+      [0.5, 2.5, -2.17],
+      [2.0, 2.45, -2.17],
+    ] as readonly Vec3[],
+    sagPerMeter: 0.19,
+    bulbSpacing: 0.13,
+  },
   /**
    * Hanging chair by the window. `position.y` = seat bottom above the floor;
    * a rope runs from the model's hook up past the top of the frame (no ceiling is modeled).
    */
   // rotationY -π/2 turns the seat (model front +z) to face the window (-x); a bit less keeps it readable from the camera.
+  /** Throw over the hanging chair seat, in the chair's own frame: slide sideways / turn a little. */
+  blanket: { offsetX: 0.04, rotationY: 0.12 },
   hangingChair: { position: [-1.5, 0.35, -1.6] as Vec3, rotationY: 0.7 },
 } as const;
 

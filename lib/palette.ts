@@ -24,6 +24,12 @@ export const sceneTones = {
   /** Big square carpet: warm, muted, darker border. */
   carpet: '#D6B5A4',
   carpetBorder: '#7A5568',
+  cork: '#B68A66',
+  paper: '#F6EEE6',
+  /** Throw blanket on the hanging chair: muted rose against the cream cushion. */
+  blanket: '#B07A8C',
+  /** Rose pink: notepad tab (also fits the unused pink headphones). */
+  rosePlastic: '#D99AAE',
   nightSky: '#4A4C8C',
   moonlight: '#A9B4F0',
   clay: '#D8CCD6',

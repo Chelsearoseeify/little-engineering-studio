@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
+import { PINBOARD_NOTES, SHELF_BOOKS, type Selection } from '@/lib/content';
 import type { ViewId } from '@/lib/views';
+import { DETAIL_PANEL_ID, DetailPanel } from './DetailPanel';
 import { PROJECT_PANEL_ID, ProjectPanel } from './ProjectPanel';
 import { useReducedMotion } from './useReducedMotion';
 import styles from './studio.module.css';
@@ -16,17 +18,23 @@ interface StudioProps {
 }
 
 /**
- * Owns the one piece of shared state — the current view — and wires the
- * three ways to change it: clicking the 3D monitor, the HTML buttons, and Esc.
+ * Owns the shared state — the current view, plus which note/book is open —
+ * and wires the ways to change it: clicking the 3D monitor, notes and books,
+ * the HTML buttons, and Esc.
  * The 3D scene is an enhancement; every action has an HTML equivalent.
  */
 export function Studio({ children }: StudioProps) {
   const [view, setView] = useState<ViewId>('overview');
+  const [selection, setSelection] = useState<Selection>({ kind: 'note', index: 0 });
   const reducedMotion = useReducedMotion();
   const workButtonRef = useRef<HTMLButtonElement>(null);
   const previousView = useRef<ViewId>(view);
 
   const openWork = useCallback(() => setView('monitor'), []);
+  const openItem = useCallback((item: Selection) => {
+    setSelection(item);
+    setView(item.kind === 'note' ? 'pinboard' : 'bookshelf');
+  }, []);
   const backToStudio = useCallback(() => setView('overview'), []);
 
   // Return focus to the trigger when coming back to the overview. Done after
@@ -50,14 +58,20 @@ export function Studio({ children }: StudioProps) {
   return (
     <div className={styles.stage} data-view={view}>
       <div className={styles.canvasLayer} aria-hidden="true">
-        <StudioCanvas view={view} reducedMotion={reducedMotion} onSelectMonitor={openWork} />
+        <StudioCanvas
+          view={view}
+          reducedMotion={reducedMotion}
+          onSelectMonitor={openWork}
+          selection={view === 'pinboard' || view === 'bookshelf' ? selection : null}
+          onSelectItem={openItem}
+        />
       </div>
 
       <div className={styles.intro} inert={!isOverview}>
         {children}
         <nav className={styles.explore} aria-label="Explore the studio">
           <p className={styles.srOnly}>
-            An illustrated 3D studio: a desk with a monitor, a desk lamp, a chair and a plant, by a window at night.
+            An illustrated 3D studio: a desk with a monitor, a pinboard and a bookshelf above it, by a window at night.
             Use these buttons to explore it.
           </p>
           <button
@@ -70,13 +84,54 @@ export function Studio({ children }: StudioProps) {
           >
             Explore my work <span aria-hidden="true">→</span>
           </button>
+          <button
+            type="button"
+            className={styles.buttonGhost}
+            onClick={() => openItem({ kind: 'note', index: 0 })}
+            aria-controls={DETAIL_PANEL_ID}
+            aria-expanded={view === 'pinboard'}
+          >
+            Pinboard
+          </button>
+          <button
+            type="button"
+            className={styles.buttonGhost}
+            onClick={() => openItem({ kind: 'book', index: 0 })}
+            aria-controls={DETAIL_PANEL_ID}
+            aria-expanded={view === 'bookshelf'}
+          >
+            Bookshelf
+          </button>
           <p className={styles.hint} aria-hidden="true">
-            …or click the monitor
+            …or click the monitor, the notes and the books
           </p>
         </nav>
       </div>
 
       {view === 'monitor' && <ProjectPanel onClose={backToStudio} />}
+      {view === 'pinboard' && (
+        <DetailPanel
+          eyebrow="Pinboard"
+          title={PINBOARD_NOTES[selection.index].title}
+          body={PINBOARD_NOTES[selection.index].body}
+          items={PINBOARD_NOTES.map((n) => n.title)}
+          selected={selection.index}
+          onSelect={(index) => setSelection({ kind: 'note', index })}
+          onClose={backToStudio}
+        />
+      )}
+      {view === 'bookshelf' && (
+        <DetailPanel
+          eyebrow="Bookshelf"
+          title={SHELF_BOOKS[selection.index].title}
+          subtitle={SHELF_BOOKS[selection.index].author}
+          body={SHELF_BOOKS[selection.index].note}
+          items={SHELF_BOOKS.map((b) => b.title)}
+          selected={selection.index}
+          onSelect={(index) => setSelection({ kind: 'book', index })}
+          onClose={backToStudio}
+        />
+      )}
     </div>
   );
 }

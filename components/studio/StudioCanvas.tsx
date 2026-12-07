@@ -6,6 +6,7 @@ import { StatsGl } from '@react-three/drei';
 import { Leva, folder, useControls } from 'leva';
 import { AgXToneMapping, ACESFilmicToneMapping, NeutralToneMapping, type ToneMapping } from 'three';
 import { createClayMaterial, createMaterials, disposeMaterials, type Materials } from '@/lib/materials';
+import type { Selection } from '@/lib/content';
 import { views, type ViewId } from '@/lib/views';
 import { Blockout } from './Blockout';
 import { CameraRig } from './CameraRig';
@@ -16,13 +17,16 @@ interface StudioCanvasProps {
   view: ViewId;
   reducedMotion: boolean;
   onSelectMonitor: () => void;
+  /** Open note/book (highlighted in 3D), or null outside the pinboard/bookshelf views. */
+  selection: Selection | null;
+  onSelectItem: (item: Selection) => void;
 }
 
 /**
  * Loaded via next/dynamic with ssr:false — everything three.js lives behind
  * this boundary, so it never runs on the server or blocks first paint.
  */
-export default function StudioCanvas({ view, reducedMotion, onSelectMonitor }: StudioCanvasProps) {
+export default function StudioCanvas(props: StudioCanvasProps) {
   // Lookdev panel only with ?debug. Safe to read window: this module is client-only.
   const [debug] = useState(() => new URLSearchParams(window.location.search).has('debug'));
 
@@ -38,7 +42,7 @@ export default function StudioCanvas({ view, reducedMotion, onSelectMonitor }: S
         gl={{ antialias: true, alpha: true }}
         fallback={<p className={styles.fallback}>Your browser can’t display the 3D studio — everything is still available below.</p>}
       >
-        <Scene view={view} reducedMotion={reducedMotion} onSelectMonitor={onSelectMonitor} debug={debug} />
+        <Scene {...props} debug={debug} />
       </Canvas>
     </>
   );
@@ -50,7 +54,7 @@ const TONE_MAPPINGS: Record<string, ToneMapping> = {
   ACES: ACESFilmicToneMapping,
 };
 
-function Scene({ view, reducedMotion, onSelectMonitor, debug }: StudioCanvasProps & { debug: boolean }) {
+function Scene({ view, reducedMotion, onSelectMonitor, selection, onSelectItem, debug }: StudioCanvasProps & { debug: boolean }) {
   const lookdev = useControls('Lookdev', {
     render: folder({
       toneMapping: { value: 'AgX', options: Object.keys(TONE_MAPPINGS) },
@@ -70,7 +74,7 @@ function Scene({ view, reducedMotion, onSelectMonitor, debug }: StudioCanvasProp
     <>
       <CameraRig view={view} reducedMotion={reducedMotion} />
       <Lighting />
-      <Blockout materials={materials} onSelectMonitor={onSelectMonitor} />
+      <Blockout materials={materials} onSelectMonitor={onSelectMonitor} selection={selection} onSelectItem={onSelectItem} />
       {debug && lookdev.stats && <StatsGl className={styles.stats} />}
     </>
   );

@@ -85,7 +85,8 @@ export function Asset({ spec, position, rotationY = 0, materials }: AssetProps) 
 
 function buildParts(scene: Object3D, spec: AssetSpec): Part[] {
   const root = scene.clone(true);
-  root.rotation.y = spec.rotationY ?? 0;
+  if (spec.rotation) root.rotation.set(...spec.rotation);
+  root.rotation.y += spec.rotationY ?? 0;
   root.updateMatrixWorld(true);
 
   // 1. Bake meshes into model space.

@@ -4,6 +4,8 @@ import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { folder, useControls } from 'leva';
 import { palette, sceneTones } from '@/lib/palette';
 import { LAYOUT, MOON_LIGHT_POSITION } from '@/lib/layout';
+import type { Vec3 } from '@/lib/views';
+import { stringLightSpanCenters } from './WallDecor';
 
 /**
  * All lights live here so mood changes (and a future day/night mode) touch
@@ -11,6 +13,15 @@ import { LAYOUT, MOON_LIGHT_POSITION } from '@/lib/layout';
  *
  * Defaults are the current lookdev baseline; tweak live with ?debug.
  */
+/** Low point of each string-light span, pulled a bit off the wall. */
+const FAIRY_GLOWS: Vec3[] = stringLightSpanCenters().map(([x, y, z]) => [x, y, z + 0.15]);
+
+const FLOOR_LAMP_BULB: Vec3 = [
+  LAYOUT.floorLamp.position[0] + LAYOUT.floorLampBulb[0],
+  LAYOUT.floorLamp.position[1] + LAYOUT.floorLampBulb[1],
+  LAYOUT.floorLamp.position[2] + LAYOUT.floorLampBulb[2],
+];
+
 export function Lighting() {
   const l = useControls('Lighting', {
     ambient: folder({
@@ -27,6 +38,12 @@ export function Lighting() {
     lamp: folder({
       lampColor: palette.amberGlow,
       lampIntensity: { value: 2.2, min: 0, max: 10, step: 0.05 },
+    }),
+    floorLamp: folder({
+      floorLampIntensity: { value: 1.4, min: 0, max: 8, step: 0.05 },
+    }),
+    stringLights: folder({
+      fairyIntensity: { value: 0.35, min: 0, max: 3, step: 0.05 },
     }),
     contactShadows: folder({
       contactOpacity: { value: 0.45, min: 0, max: 1, step: 0.05 },
@@ -60,6 +77,14 @@ export function Lighting() {
 
       {/* Warm desk lamp. No shadows: a second shadow map is the first thing perf would cut. */}
       <pointLight position={LAYOUT.lampBulb} color={l.lampColor} intensity={l.lampIntensity} distance={4} decay={2} />
+
+      {/* Floor lamp by the hanging chair. Shadowless, like the desk lamp. */}
+      <pointLight position={FLOOR_LAMP_BULB} color={l.lampColor} intensity={l.floorLampIntensity} distance={3} decay={2} />
+
+      {/* String lights: one soft glow per span, at the low point of the wire. No shadows. */}
+      {FAIRY_GLOWS.map((position, i) => (
+        <pointLight key={i} position={position} color={l.lampColor} intensity={l.fairyIntensity} distance={1.6} decay={2} />
+      ))}
 
       {/* Image-based light from a few soft panels: gives matte surfaces gentle variation, no HDR download */}
       <Environment resolution={64} environmentIntensity={l.envIntensity} frames={1}>

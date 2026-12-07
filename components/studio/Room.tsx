@@ -202,11 +202,11 @@ function ArchedWindow({ thickness, m }: { thickness: number; m: Materials }) {
         />
       ))}
 
-      {/* Deep interior ledge — room side is local +z beyond the wall thickness */}
+      {/* Interior ledge, 16 cm deep — room side is local +z beyond the wall thickness */}
       <RoundedBox
-        args={[width + 0.12, 0.05, 0.3]}
+        args={[width + 0.12, 0.05, 0.16]}
         radius={0.02}
-        position={[0, sill - 0.025, thickness + 0.13]}
+        position={[0, sill - 0.025, thickness + 0.06]}
         material={m.wood}
         castShadow
         receiveShadow

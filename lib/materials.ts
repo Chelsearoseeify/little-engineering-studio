@@ -23,6 +23,11 @@ export type MaterialRole =
   | 'rug'
   | 'carpet'
   | 'carpetBorder'
+  | 'cork'
+  | 'paper'
+  | 'fairyBulb'
+  | 'blanket'
+  | 'rosePlastic'
   | 'screen'
   | 'bulb'
   | 'moon'
@@ -39,6 +44,9 @@ const glow = (color: string, emissive: string, emissiveIntensity: number) =>
 export function createMaterials(): Materials {
   const lampShade = matte(palette.lavender, 0.75);
   lampShade.side = DoubleSide;
+  // Single-sheet cloth: both sides visible where it folds over the seat.
+  const blanket = matte(sceneTones.blanket, 1);
+  blanket.side = DoubleSide;
 
   return {
     wood: matte(sceneTones.wood, 0.8),
@@ -58,6 +66,12 @@ export function createMaterials(): Materials {
     rug: matte(sceneTones.rug, 1),
     carpet: matte(sceneTones.carpet, 1),
     carpetBorder: matte(sceneTones.carpetBorder, 1),
+    cork: matte(sceneTones.cork, 1),
+    paper: matte(sceneTones.paper, 0.9),
+    /** String-light bulbs: softer than the lamp bulb, many of them. */
+    blanket,
+    rosePlastic: matte(sceneTones.rosePlastic, 0.6),
+    fairyBulb: glow(palette.amberGlow, palette.amberGlow, 1.8),
     screen: glow('#1E1828', palette.lavender, 0.4),
     bulb: glow(palette.amberGlow, palette.amberGlow, 2.5),
     moon: glow(palette.warmCream, palette.warmCream, 1.4),

@@ -5,11 +5,14 @@ import { RoundedBox, useCursor } from '@react-three/drei';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { Quaternion, Vector3 } from 'three';
 import { ASSETS } from '@/lib/assets';
+import type { Selection } from '@/lib/content';
 import { DESK_TOP, LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
 import type { Vec3 } from '@/lib/views';
 import { Asset } from './Asset';
+import { Blanket, DeskProps } from './DeskProps';
 import { Room } from './Room';
+import { WallDecor } from './WallDecor';
 
 /**
  * Blockout: every object built from rounded primitives, in real-world meters.
@@ -21,12 +24,15 @@ import { Room } from './Room';
 interface BlockoutProps {
   materials: Materials;
   onSelectMonitor: () => void;
+  selection: Selection | null;
+  onSelectItem: (item: Selection) => void;
 }
 
-export function Blockout({ materials, onSelectMonitor }: BlockoutProps) {
+export function Blockout({ materials, onSelectMonitor, selection, onSelectItem }: BlockoutProps) {
   return (
     <group>
       <Room m={materials} />
+      <WallDecor m={materials} selection={selection} onSelectItem={onSelectItem} />
       {/* Real model; the blockout desk shows while it loads */}
       <Suspense fallback={<BlockoutDesk m={materials} />}>
         <Asset spec={ASSETS.deskSetDesk} position={LAYOUT.desk.position} materials={materials} />
@@ -46,6 +52,15 @@ export function Blockout({ materials, onSelectMonitor }: BlockoutProps) {
         <Asset spec={ASSETS.coffeeMug} position={LAYOUT.mug.position} materials={materials} />
       </Suspense>
       <Lamp m={materials} />
+      <FloorLamp m={materials} />
+      <DeskProps m={materials} />
+      <Suspense fallback={null}>
+        <Asset spec={ASSETS.notepad} {...LAYOUT.notepad} materials={materials} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Asset spec={ASSETS.floorCushionCream} {...LAYOUT.floorCushions[0]} materials={materials} />
+        <Asset spec={ASSETS.floorCushionMauve} {...LAYOUT.floorCushions[1]} materials={materials} />
+      </Suspense>
       <Suspense fallback={<Chair m={materials} />}>
         <Asset
           spec={ASSETS.officeChair}
@@ -203,6 +218,33 @@ function Lamp({ m }: PartProps) {
   );
 }
 
+/** Tripod floor lamp: three wooden legs meeting under a drum shade, bulb inside. */
+const FLOOR_LAMP = { legSpread: 0.22, apex: 1.22, shadeY: 1.4, shadeHeight: 0.3, shadeTop: 0.16, shadeBottom: 0.21 };
+const TRIPOD_APEX: Vec3 = [0, FLOOR_LAMP.apex, 0];
+const TRIPOD_FEET: Vec3[] = [0, 1, 2].map((i) => {
+  const a = (i / 3) * Math.PI * 2 + 0.4;
+  return [Math.cos(a) * FLOOR_LAMP.legSpread, 0.012, Math.sin(a) * FLOOR_LAMP.legSpread] as Vec3;
+});
+
+function FloorLamp({ m }: PartProps) {
+  const { shadeY, shadeHeight, shadeTop, shadeBottom } = FLOOR_LAMP;
+  return (
+    <group position={LAYOUT.floorLamp.position}>
+      {TRIPOD_FEET.map((foot, i) => (
+        <Segment key={i} from={foot} to={TRIPOD_APEX} radius={0.012} material={m.wood} />
+      ))}
+      {/* Center stem from the apex up into the shade */}
+      <Segment from={TRIPOD_APEX} to={[0, shadeY - 0.02, 0]} radius={0.008} material={m.device} />
+      <mesh position={[0, shadeY, 0]} material={m.lampShade} castShadow>
+        <cylinderGeometry args={[shadeTop, shadeBottom, shadeHeight, 40, 1, true]} />
+      </mesh>
+      <mesh position={LAYOUT.floorLampBulb} material={m.bulb}>
+        <sphereGeometry args={[0.04, 20, 14]} />
+      </mesh>
+    </group>
+  );
+}
+
 function Joint({ at, m }: PartProps & { at: Vec3 }) {
   return (
     <mesh position={at} material={m.lampShade}>
@@ -273,6 +315,7 @@ function HangingChair({ m }: PartProps) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <Asset spec={ASSETS.hangingChair} position={[0, 0, 0]} materials={m} />
+      <Blanket m={m} />
       <mesh position={[hx, hy + ropeLength / 2, hz]} material={m.wood} castShadow>
         <cylinderGeometry args={[0.012, 0.012, ropeLength, 8]} />
       </mesh>
