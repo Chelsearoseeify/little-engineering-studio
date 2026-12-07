@@ -1,0 +1,52 @@
+:root {
+  /* Keep in sync with lib/palette.ts */
+  --color-lavender: #b99ae8;
+  --color-dusty-mauve: #8c648a;
+  --color-peach: #e8a48b;
+  --color-warm-cream: #f3dfcf;
+  --color-deep-plum: #39263f;
+  --color-sage: #829477;
+  --color-amber-glow: #ffba75;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--color-deep-plum);
+  color: var(--color-warm-cream);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-amber-glow);
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+}

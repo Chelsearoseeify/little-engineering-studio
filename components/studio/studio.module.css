@@ -1,0 +1,226 @@
+.stage {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 70% 60% at 62% 55%, #5a3f6a 0%, transparent 70%),
+    radial-gradient(ellipse at 20% 10%, #4a3157 0%, transparent 60%),
+    var(--color-deep-plum);
+}
+
+.canvasLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y; /* page keeps scrolling on touch devices */
+}
+
+.fallback {
+  position: absolute;
+  inset: auto 0 2rem;
+  text-align: center;
+  color: var(--color-warm-cream);
+  opacity: 0.8;
+}
+
+/* ---------------------------------------------------------------- intro -- */
+
+.intro {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  min-height: 100svh;
+  max-width: 44rem;
+  padding: 7rem clamp(1.25rem, 5vw, 5rem) 4rem;
+  pointer-events: none; /* clicks fall through to the canvas… */
+  transition: opacity 400ms ease, translate 400ms ease;
+}
+
+.intro > * {
+  pointer-events: auto; /* …except on actual content */
+}
+
+.stage[data-view='monitor'] .intro {
+  opacity: 0;
+  translate: -1.5rem 0;
+}
+
+.explore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hint {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--color-lavender);
+  opacity: 0.9;
+}
+
+/* -------------------------------------------------------------- buttons -- */
+
+.buttonPrimary,
+.buttonGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+
+.buttonPrimary {
+  border: none;
+  background: var(--color-lavender);
+  color: var(--color-deep-plum);
+  box-shadow: 0 8px 24px -8px rgb(185 154 232 / 0.6);
+}
+
+.buttonPrimary:hover {
+  background: #c8afef;
+  transform: translateY(-1px);
+}
+
+.buttonGhost {
+  border: 1.5px solid rgb(243 223 207 / 0.5);
+  background: transparent;
+  color: var(--color-warm-cream);
+}
+
+.buttonGhost:hover {
+  background: rgb(243 223 207 / 0.1);
+}
+
+/* ---------------------------------------------------------------- panel -- */
+
+.panel {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: clamp(1rem, 5vw, 4rem);
+  translate: 0 -50%;
+  width: min(26rem, calc(100vw - 2rem));
+  padding: 2rem;
+  border: 1px solid rgb(243 223 207 / 0.15);
+  border-radius: 1.5rem;
+  background: rgb(57 38 63 / 0.72);
+  backdrop-filter: blur(16px);
+  color: var(--color-warm-cream);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.5);
+  animation: panel-in 450ms 250ms ease both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 1.5rem -50%;
+  }
+}
+
+.eyebrow {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-lavender);
+}
+
+.panelTitle {
+  margin: 0.4rem 0 0.8rem;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.panelLead {
+  opacity: 0.85;
+  line-height: 1.6;
+}
+
+.facts {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgb(243 223 207 / 0.12);
+}
+
+.facts dt {
+  opacity: 0.6;
+}
+
+@media (max-width: 720px) {
+  /* Portrait: the camera frames the room in the upper half; text docks below on a scrim. */
+  .intro {
+    justify-content: flex-end;
+    gap: 1.5rem;
+    padding-bottom: 2.5rem;
+    background: linear-gradient(to top, var(--color-deep-plum) 35%, rgb(57 38 63 / 0.85) 50%, transparent 65%);
+  }
+
+  .panel {
+    top: auto;
+    bottom: 1rem;
+    right: 1rem;
+    translate: none;
+    animation-name: panel-in-mobile;
+  }
+
+  @keyframes panel-in-mobile {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- utils -- */
+
+.stats {
+  position: fixed !important;
+  left: 0.5rem !important;
+  bottom: 0.5rem !important;
+  top: auto !important;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .buttonPrimary,
+  .buttonGhost {
+    transition: none;
+  }
+
+  .panel {
+    animation: none;
+  }
+}

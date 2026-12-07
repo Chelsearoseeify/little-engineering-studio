@@ -1,0 +1,31 @@
+.header {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.greeting {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--color-lavender);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.title em {
+  color: var(--color-lavender);
+}
+
+.lead {
+  max-width: 30rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  opacity: 0.85;
+}
