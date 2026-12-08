@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import styles from './studio.module.css';
+import styles from '../studio.module.css';
 
 export const PROJECT_PANEL_ID = 'selected-work-panel';
 

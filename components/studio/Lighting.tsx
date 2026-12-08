@@ -6,7 +6,7 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLigh
 import { palette, sceneTones } from '@/lib/colors';
 import { LAYOUT } from '@/lib/layout';
 import type { Vec3 } from '@/lib/math';
-import { stringLightSpanCenters } from './WallDecor';
+import { stringLightSpanCenters } from './wall/StringLights';
 
 /**
  * All lights live here so mood changes (and a future day/night mode) touch

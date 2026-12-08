@@ -4,15 +4,14 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useCursor } from '@react-three/drei';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { CanvasTexture, SRGBColorSpace } from 'three';
-import { ASSETS } from '@/lib/assets';
-import { CREDITS } from '@/lib/assets';
+import { ASSETS, CREDITS } from '@/lib/assets';
 import { LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
-import { Asset } from './Asset';
+import { Asset } from '../Asset';
+import { CLICK_DRAG_TOLERANCE_PX } from '../shared/interaction';
 
-const CLICK_DRAG_TOLERANCE_PX = 4;
-/** How far the receipt lifts off the desk on hover (m). */
 const PADDING = 32;
+/** How far the receipt lifts off the desk on hover (m). */
 const HOVER_LIFT = 0.012;
 const PRINT_SIZE = 1024;
 const INK = '#3A2E3F';

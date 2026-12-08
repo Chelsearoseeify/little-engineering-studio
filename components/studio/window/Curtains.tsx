@@ -8,7 +8,7 @@ import { LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
 import { palette, sceneTones } from '@/lib/colors';
 import { views } from '@/lib/camera';
-import { MOON } from './Room';
+import { MOON } from './NightView';
 
 /*
  * Sheer curtains on the arched window. They calm the window behind the intro
