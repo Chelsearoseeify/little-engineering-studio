@@ -191,6 +191,43 @@
   background: rgb(185 154 232 / 0.25);
 }
 
+.creditList {
+  display: grid;
+  gap: 0.7rem;
+  max-height: min(18rem, 40vh);
+  overflow-y: auto;
+  margin: 1.25rem 0 1.75rem;
+  padding: 0 0.5rem 0 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.creditList li {
+  display: grid;
+  gap: 0.1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid rgb(243 223 207 / 0.12);
+}
+
+.creditList a {
+  color: inherit;
+  text-decoration-color: rgb(185 154 232 / 0.6);
+  text-underline-offset: 0.15em;
+}
+
+.creditList a:hover {
+  color: var(--color-lavender);
+}
+
+.creditTitle {
+  font-weight: 600;
+}
+
+.creditMeta {
+  opacity: 0.7;
+  font-size: 0.85rem;
+}
+
 .facts {
   display: grid;
   gap: 0.6rem;
@@ -210,6 +247,10 @@
 }
 
 @media (max-width: 720px) {
+  .creditList {
+    max-height: 9.5rem;
+  }
+
   /* Portrait: the camera frames the room in the upper half; text docks below on a scrim. */
   .intro {
     justify-content: flex-end;

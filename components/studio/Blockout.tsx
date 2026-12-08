@@ -10,7 +10,7 @@ import { DESK_TOP, LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
 import type { Vec3 } from '@/lib/views';
 import { Asset } from './Asset';
-import { Blanket, DeskProps } from './DeskProps';
+import { DeskProps } from './DeskProps';
 import { Room } from './Room';
 import { WallDecor } from './WallDecor';
 
@@ -24,14 +24,16 @@ import { WallDecor } from './WallDecor';
 interface BlockoutProps {
   materials: Materials;
   onSelectMonitor: () => void;
+  onSelectNotepad: () => void;
+  reducedMotion: boolean;
   selection: Selection | null;
   onSelectItem: (item: Selection) => void;
 }
 
-export function Blockout({ materials, onSelectMonitor, selection, onSelectItem }: BlockoutProps) {
+export function Blockout({ materials, onSelectMonitor, onSelectNotepad, reducedMotion, selection, onSelectItem }: BlockoutProps) {
   return (
     <group>
-      <Room m={materials} />
+      <Room m={materials} reducedMotion={reducedMotion} />
       <WallDecor m={materials} selection={selection} onSelectItem={onSelectItem} />
       {/* Real model; the blockout desk shows while it loads */}
       <Suspense fallback={<BlockoutDesk m={materials} />}>
@@ -54,9 +56,7 @@ export function Blockout({ materials, onSelectMonitor, selection, onSelectItem }
       <Lamp m={materials} />
       <FloorLamp m={materials} />
       <DeskProps m={materials} />
-      <Suspense fallback={null}>
-        <Asset spec={ASSETS.notepad} {...LAYOUT.notepad} materials={materials} />
-      </Suspense>
+      <Notepad m={materials} onSelect={onSelectNotepad} />
       <Suspense fallback={null}>
         <Asset spec={ASSETS.floorCushionCream} {...LAYOUT.floorCushions[0]} materials={materials} />
         <Asset spec={ASSETS.floorCushionMauve} {...LAYOUT.floorCushions[1]} materials={materials} />
@@ -150,6 +150,43 @@ function Monitor({ m, onSelect }: PartProps & { onSelect: () => void }) {
     <group onClick={handleClick} onPointerOver={setHover(true)} onPointerOut={setHover(false)}>
       <Suspense fallback={<BlockoutMonitor m={m} />}>
         <Asset spec={ASSETS.computerMonitor} {...LAYOUT.monitor} materials={m} />
+      </Suspense>
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------- notepad -- */
+
+/** How far the notepad lifts off the desk on hover (m). */
+const NOTEPAD_HOVER_LIFT = 0.012;
+
+/** The notepad opens the asset credits. Hover lifts it slightly to show it's clickable. */
+function Notepad({ m, onSelect }: PartProps & { onSelect: () => void }) {
+  const [hovered, setHovered] = useState(false);
+  const invalidate = useThree((s) => s.invalidate);
+  useCursor(hovered);
+
+  const setHover = (value: boolean) => (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    setHovered(value);
+    invalidate();
+  };
+
+  const handleClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    if (e.delta > CLICK_DRAG_TOLERANCE_PX) return; // a drag, not a click
+    onSelect();
+  };
+
+  return (
+    <group
+      position={[0, hovered ? NOTEPAD_HOVER_LIFT : 0, 0]}
+      onClick={handleClick}
+      onPointerOver={setHover(true)}
+      onPointerOut={setHover(false)}
+    >
+      <Suspense fallback={null}>
+        <Asset spec={ASSETS.notepad} {...LAYOUT.notepad} materials={m} />
       </Suspense>
     </group>
   );
@@ -315,7 +352,6 @@ function HangingChair({ m }: PartProps) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <Asset spec={ASSETS.hangingChair} position={[0, 0, 0]} materials={m} />
-      <Blanket m={m} />
       <mesh position={[hx, hy + ropeLength / 2, hz]} material={m.wood} castShadow>
         <cylinderGeometry args={[0.012, 0.012, ropeLength, 8]} />
       </mesh>

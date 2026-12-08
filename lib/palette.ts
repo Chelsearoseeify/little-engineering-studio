@@ -26,7 +26,7 @@ export const sceneTones = {
   carpetBorder: '#7A5568',
   cork: '#B68A66',
   paper: '#F6EEE6',
-  /** Throw blanket on the hanging chair: muted rose against the cream cushion. */
+  /** Muted rose (notepad sticker; was the hanging-chair blanket). */
   blanket: '#B07A8C',
   /** Rose pink: notepad tab (also fits the unused pink headphones). */
   rosePlastic: '#D99AAE',

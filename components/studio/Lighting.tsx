@@ -2,6 +2,7 @@
 
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { folder, useControls } from 'leva';
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { palette, sceneTones } from '@/lib/palette';
 import { LAYOUT, MOON_LIGHT_POSITION } from '@/lib/layout';
 import type { Vec3 } from '@/lib/views';
@@ -9,12 +10,27 @@ import { stringLightSpanCenters } from './WallDecor';
 
 /**
  * All lights live here so mood changes (and a future day/night mode) touch
- * one file. Exactly one shadow-casting light: the moon.
+ * one file. Exactly one shadow-casting light: the moon (blocked by the
+ * curtains except through their gap).
  *
  * Defaults are the current lookdev baseline; tweak live with ?debug.
  */
 /** Low point of each string-light span, pulled a bit off the wall. */
 const FAIRY_GLOWS: Vec3[] = stringLightSpanCenters().map(([x, y, z]) => [x, y, z + 0.15]);
+
+// Required once before any RectAreaLight renders with standard materials.
+RectAreaLightUniformsLib.init();
+
+/** Soft light through the sheer curtains: a panel on the window's inner face, facing into the room. */
+const WINDOW_GLOW = {
+  position: [
+    LAYOUT.room.left + 0.05,
+    (LAYOUT.window.sill + LAYOUT.window.sill + LAYOUT.window.straight + LAYOUT.window.width / 2) / 2,
+    LAYOUT.window.centerZ,
+  ] as Vec3,
+  width: LAYOUT.window.width,
+  height: LAYOUT.window.straight + LAYOUT.window.width / 2,
+};
 
 const FLOOR_LAMP_BULB: Vec3 = [
   LAYOUT.floorLamp.position[0] + LAYOUT.floorLampBulb[0],
@@ -33,6 +49,7 @@ export function Lighting() {
     moon: folder({
       moonColor: sceneTones.moonlight,
       moonIntensity: { value: 2.6, min: 0, max: 6, step: 0.05 },
+      windowGlow: { value: 0.8, min: 0, max: 5, step: 0.05 },
       shadowRadius: { value: 3, min: 0, max: 20, step: 0.5 },
     }),
     lamp: folder({
@@ -73,6 +90,20 @@ export function Lighting() {
         shadow-camera-bottom={-4.5}
         shadow-camera-near={0.5}
         shadow-camera-far={16}
+      />
+
+      {/*
+        Moonlight diffused by the sheer curtains: a dull, shadowless glow from the whole window.
+        The direct (shadowed) moonlight above only gets through the gap between the curtains.
+        Local -z faces +x (into the room).
+      */}
+      <rectAreaLight
+        position={WINDOW_GLOW.position}
+        rotation={[0, -Math.PI / 2, 0]}
+        width={WINDOW_GLOW.width}
+        height={WINDOW_GLOW.height}
+        color={l.moonColor}
+        intensity={l.windowGlow}
       />
 
       {/* Warm desk lamp. No shadows: a second shadow map is the first thing perf would cut. */}

@@ -48,6 +48,14 @@ export const views = {
     target: [1.1, 1.76, -2.2],
     narrow: { position: [0.78, 2.9, 1.9], target: [0.78, 1.38, -2.2] },
   },
+  notepad: {
+    // Looking down at the notepad on the desk (LAYOUT.notepad), steep enough to
+    // clear the chair; target offset right so it sits left of the credits panel.
+    position: [-0.2, 1.95, -0.62],
+    target: [-0.2, 0.75, -1.6],
+    // Portrait: target in front of the notepad so it sits in the top third, above the panel.
+    narrow: { position: [-0.44, 2.35, -0.25], target: [-0.44, 0.75, -1.3] },
+  },
 } as const satisfies Record<string, CameraView>;
 
 export type ViewId = keyof typeof views;

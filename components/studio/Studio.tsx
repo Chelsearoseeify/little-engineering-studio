@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic';
 import { PINBOARD_NOTES, SHELF_BOOKS, type Selection } from '@/lib/content';
 import type { ViewId } from '@/lib/views';
+import { CREDITS_PANEL_ID, CreditsPanel } from './CreditsPanel';
 import { DETAIL_PANEL_ID, DetailPanel } from './DetailPanel';
 import { PROJECT_PANEL_ID, ProjectPanel } from './ProjectPanel';
 import { useReducedMotion } from './useReducedMotion';
@@ -31,6 +32,7 @@ export function Studio({ children }: StudioProps) {
   const previousView = useRef<ViewId>(view);
 
   const openWork = useCallback(() => setView('monitor'), []);
+  const openCredits = useCallback(() => setView('notepad'), []);
   const openItem = useCallback((item: Selection) => {
     setSelection(item);
     setView(item.kind === 'note' ? 'pinboard' : 'bookshelf');
@@ -62,6 +64,7 @@ export function Studio({ children }: StudioProps) {
           view={view}
           reducedMotion={reducedMotion}
           onSelectMonitor={openWork}
+          onSelectNotepad={openCredits}
           selection={view === 'pinboard' || view === 'bookshelf' ? selection : null}
           onSelectItem={openItem}
         />
@@ -102,13 +105,23 @@ export function Studio({ children }: StudioProps) {
           >
             Bookshelf
           </button>
+          <button
+            type="button"
+            className={styles.buttonGhost}
+            onClick={openCredits}
+            aria-controls={CREDITS_PANEL_ID}
+            aria-expanded={view === 'notepad'}
+          >
+            Credits
+          </button>
           <p className={styles.hint} aria-hidden="true">
-            …or click the monitor, the notes and the books
+            …or click things in the room
           </p>
         </nav>
       </div>
 
       {view === 'monitor' && <ProjectPanel onClose={backToStudio} />}
+      {view === 'notepad' && <CreditsPanel onClose={backToStudio} />}
       {view === 'pinboard' && (
         <DetailPanel
           eyebrow="Pinboard"

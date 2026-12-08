@@ -238,7 +238,7 @@ export const ASSETS = {
    */
   floorCushionCream: {
     url: '/models/floor-cushion.glb',
-    fit: { width: 0.5 },
+    fit: { width: 0.85 },
     materials: { '*': 'cushion' },
     credit: {
       title: 'CUSHION 3',
@@ -249,7 +249,7 @@ export const ASSETS = {
   },
   floorCushionMauve: {
     url: '/models/floor-cushion.glb',
-    fit: { width: 0.5 },
+    fit: { width: 0.85 },
     materials: { '*': 'fabric' },
     credit: {
       title: 'CUSHION 3',

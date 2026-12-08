@@ -5,6 +5,7 @@ import { RoundedBox } from '@react-three/drei';
 import { Path, Shape } from 'three';
 import { LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
+import { Curtains } from './Curtains';
 
 /**
  * Floor, walls and the arched window.
@@ -17,7 +18,7 @@ import type { Materials } from '@/lib/materials';
 const WALL_BEVEL = 0.02;
 const FRAME = { width: 0.07, depth: 0.1, bar: 0.035 };
 
-export function Room({ m }: { m: Materials }) {
+export function Room({ m, reducedMotion }: { m: Materials; reducedMotion: boolean }) {
   const { left, back, right, front, wallHeight, wallThickness: t } = LAYOUT.room;
   const floorWidth = right - left;
   const floorDepth = front - back;
@@ -59,6 +60,8 @@ export function Room({ m }: { m: Materials }) {
       </group>
 
       <NightView m={m} />
+
+      <Curtains m={m} reducedMotion={reducedMotion} />
 
       <Carpet m={m} />
     </group>
@@ -238,7 +241,8 @@ const hash = (n: number) => {
  * wall, a moon and a few stars. Later: layered parallax city images.
  */
 /** Moon in the upper-left part of the arch, as seen from the overview camera. */
-const MOON = {
+export const MOON = {
+  x: SKY.x + 0.03,
   y: LAYOUT.window.sill + LAYOUT.window.straight + LAYOUT.window.width * 0.24,
   z: LAYOUT.window.centerZ - LAYOUT.window.width * 0.24,
 };
@@ -263,7 +267,7 @@ function NightView({ m }: { m: Materials }) {
         <planeGeometry args={[zMax - zMin, yMax - yMin]} />
       </mesh>
       {/* Moon placed relative to the window, so it follows when the window moves or resizes */}
-      <mesh position={[x + 0.03, MOON.y, MOON.z]} rotation={[0, Math.PI / 2, 0]} material={m.moon}>
+      <mesh position={[MOON.x, MOON.y, MOON.z]} rotation={[0, Math.PI / 2, 0]} material={m.moon}>
         <circleGeometry args={[0.13, 32]} />
       </mesh>
       <points>

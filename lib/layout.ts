@@ -26,6 +26,30 @@ export const LAYOUT = {
   window: { centerZ: -0.35, width: 2.4, sill: 0.42, straight: 1.0 },
 
   /**
+   * Sheer curtains on a rod above the arched window, in front of the sill.
+   * `x` = curtain plane (wall face at room.left); panel edges are world z.
+   * Two panels drawn across the whole window (it sits behind the intro text);
+   * the frame and moon still show through the sheer fabric. They leave a
+   * narrow gap (~10 cm at the rod, wider at the tie-back) in front of the moon:
+   * the only place the direct moonlight gets through, so it draws a slit of
+   * light across the carpet. Move the gap along z to move the slit.
+   * `pull` = how far the inner edge is drawn back toward the outer edge around
+   * `tieY`, like a loose tie-back.
+   */
+  curtains: {
+    x: -2.0,
+    rodY: 2.76,
+    rodFrom: -1.8,
+    rodTo: 1.1,
+    hemY: 0.03,
+    tieY: 0.95,
+    panels: [
+      { outer: 1.0, inner: -0.84, pull: 0.12 },
+      { outer: -1.75, inner: -0.94, pull: 0.12 },
+    ],
+  },
+
+  /**
    * Big rectangular carpet on the floor: center x/z, `width` × `depth` in meters
    * (width along x before rotating), rotationY in radians around its center.
    */
@@ -58,10 +82,10 @@ export const LAYOUT = {
   deskPlant: { position: [-0.5, DESK_TOP, -1.98] as Vec3, rotationY: 0.4 },
   /** On the window sill (top at window.sill, board x -2.22..-2.06, runs z -1.61..0.91), at its front/left-on-screen end. */
   windowPlant: { position: [-2.14, 0.42, 0.62] as Vec3, rotationY: 0 },
-  /** Two floor cushions under the window, overlapping a little. */
+  /** Two big floor cushions (≈85 cm) under the window, overlapping a little. */
   floorCushions: [
-    { position: [-1.85, 0, -0.5] as Vec3, rotationY: 0.3 },
-    { position: [-1.8, 0, -0.02] as Vec3, rotationY: -0.45 },
+    { position: [-1.7, 0, -0.62] as Vec3, rotationY: 0.3 },
+    { position: [-1.62, 0, 0.12] as Vec3, rotationY: -0.45 },
   ],
   /**
    * Back-wall decor above the desk (wall face at z = room.back). x/y are the
@@ -92,8 +116,6 @@ export const LAYOUT = {
    * a rope runs from the model's hook up past the top of the frame (no ceiling is modeled).
    */
   // rotationY -π/2 turns the seat (model front +z) to face the window (-x); a bit less keeps it readable from the camera.
-  /** Throw over the hanging chair seat, in the chair's own frame: slide sideways / turn a little. */
-  blanket: { offsetX: 0.04, rotationY: 0.12 },
   hangingChair: { position: [-1.5, 0.35, -1.6] as Vec3, rotationY: 0.7 },
 } as const;
 

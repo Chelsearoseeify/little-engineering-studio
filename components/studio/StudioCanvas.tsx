@@ -17,6 +17,7 @@ interface StudioCanvasProps {
   view: ViewId;
   reducedMotion: boolean;
   onSelectMonitor: () => void;
+  onSelectNotepad: () => void;
   /** Open note/book (highlighted in 3D), or null outside the pinboard/bookshelf views. */
   selection: Selection | null;
   onSelectItem: (item: Selection) => void;
@@ -54,7 +55,7 @@ const TONE_MAPPINGS: Record<string, ToneMapping> = {
   ACES: ACESFilmicToneMapping,
 };
 
-function Scene({ view, reducedMotion, onSelectMonitor, selection, onSelectItem, debug }: StudioCanvasProps & { debug: boolean }) {
+function Scene({ view, reducedMotion, onSelectMonitor, onSelectNotepad, selection, onSelectItem, debug }: StudioCanvasProps & { debug: boolean }) {
   const lookdev = useControls('Lookdev', {
     render: folder({
       toneMapping: { value: 'AgX', options: Object.keys(TONE_MAPPINGS) },
@@ -74,7 +75,7 @@ function Scene({ view, reducedMotion, onSelectMonitor, selection, onSelectItem, 
     <>
       <CameraRig view={view} reducedMotion={reducedMotion} />
       <Lighting />
-      <Blockout materials={materials} onSelectMonitor={onSelectMonitor} selection={selection} onSelectItem={onSelectItem} />
+      <Blockout materials={materials} onSelectMonitor={onSelectMonitor} onSelectNotepad={onSelectNotepad} reducedMotion={reducedMotion} selection={selection} onSelectItem={onSelectItem} />
       {debug && lookdev.stats && <StatsGl className={styles.stats} />}
     </>
   );
