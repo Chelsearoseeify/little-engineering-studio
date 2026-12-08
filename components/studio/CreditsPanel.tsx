@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { CREDITS, CREDITS_NOTE } from '@/lib/credits';
+import { CREDITS, CREDITS_NOTE } from '@/lib/assets';
 import styles from './studio.module.css';
 
 export const CREDITS_PANEL_ID = 'credits-panel';

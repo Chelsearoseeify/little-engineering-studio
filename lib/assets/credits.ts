@@ -1,4 +1,5 @@
-import { ASSETS, type AssetSpec } from '@/lib/assets';
+import { ASSETS } from './catalog';
+import type { AssetSpec } from './spec';
 
 export interface Credit {
   title: string;

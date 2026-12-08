@@ -5,7 +5,7 @@ import { useCursor } from '@react-three/drei';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import { ASSETS } from '@/lib/assets';
-import { CREDITS } from '@/lib/credits';
+import { CREDITS } from '@/lib/assets';
 import { LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
 import { Asset } from './Asset';
