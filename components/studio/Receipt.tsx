@@ -134,7 +134,7 @@ export function Receipt({ m, onSelect }: { m: Materials; onSelect: () => void })
   return (
     <group position={[0, hovered ? HOVER_LIFT : 0, 0]} onClick={handleClick} onPointerOver={setHover(true)} onPointerOut={setHover(false)}>
       <Suspense fallback={null}>
-        <Asset spec={ASSETS.receipt} {...LAYOUT.receipt} materials={m} map={print} />
+        <Asset spec={ASSETS.receipt} {...LAYOUT.desk.receipt} materials={m} map={print} />
       </Suspense>
     </group>
   );

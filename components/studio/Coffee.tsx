@@ -17,7 +17,7 @@ export const CUP = { offsetX: -0.021, innerRadius: 0.038, coffeeLevel: 0.078 };
 const STEAM = { width: 0.08, height: 0.17, opacity: 0.5, fps: 20 };
 
 export function Coffee({ m, reducedMotion }: { m: Materials; reducedMotion: boolean }) {
-  const [x, y, z] = LAYOUT.mug.position;
+  const [x, y, z] = LAYOUT.desk.mug.position;
   return (
     <group position={[x + CUP.offsetX, y, z]}>
       <mesh position={[0, CUP.coffeeLevel, 0]} rotation={[-Math.PI / 2, 0, 0]} material={m.coffee} receiveShadow>

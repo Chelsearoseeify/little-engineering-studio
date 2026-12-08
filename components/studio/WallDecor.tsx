@@ -77,12 +77,12 @@ function useClickable(onActivate: () => void) {
 /** Point at `t` (0..1) along the wire between two anchors: a parabola, close enough to a catenary for a light wire. */
 function wirePoint(a: Vector3, b: Vector3, t: number): Vector3 {
   const p = a.clone().lerp(b, t);
-  p.y -= LAYOUT.stringLights.sagPerMeter * a.distanceTo(b) * 4 * t * (1 - t);
+  p.y -= LAYOUT.wall.stringLights.sagPerMeter * a.distanceTo(b) * 4 * t * (1 - t);
   return p;
 }
 
 function spans(): [Vector3, Vector3][] {
-  const anchors = LAYOUT.stringLights.anchors.map((a) => new Vector3(...a));
+  const anchors = LAYOUT.wall.stringLights.anchors.map((a) => new Vector3(...a));
   return anchors.slice(1).map((b, i) => [anchors[i], b]);
 }
 
@@ -94,7 +94,7 @@ export function stringLightSpanCenters(): Vec3[] {
 const BULB_RADIUS = 0.017;
 
 function StringLights({ m }: { m: Materials }) {
-  const { bulbSpacing } = LAYOUT.stringLights;
+  const { bulbSpacing } = LAYOUT.wall.stringLights;
   const wire = useMemo(
     () => new CatmullRomCurve3(spans().flatMap(([a, b], s) => Array.from({ length: 25 }, (_, i) => i).filter((i) => s === 0 || i > 0).map((i) => wirePoint(a, b, i / 24)))),
     [],
@@ -166,7 +166,7 @@ const BOOK_DEPTH = 0.14;
 const SHELF_THICKNESS = 0.03;
 
 function Shelves({ m, selectedBook, onSelectItem }: { m: Materials; selectedBook: number; onSelectItem: ItemProps['onSelectItem'] }) {
-  const { x, ys, width, depth } = LAYOUT.shelves;
+  const { x, ys, width, depth } = LAYOUT.wall.shelves;
   const back = LAYOUT.room.back;
   const z = back + depth / 2;
 
@@ -327,7 +327,7 @@ const POSTER_DEPTH = 0.02;
  * rounded hills, a band of sky. Layers stack a few mm apart to avoid z-fighting.
  */
 function Poster({ m }: { m: Materials }) {
-  const { x, y, width, height } = LAYOUT.poster;
+  const { x, y, width, height } = LAYOUT.wall.poster;
   const w = width - POSTER_FRAME * 2;
   const h = height - POSTER_FRAME * 2;
   const front = POSTER_DEPTH / 2 + 0.001;
@@ -391,7 +391,7 @@ const BOARD_DEPTH = 0.03;
 const FRAME_WIDTH = 0.035;
 
 function Pinboard({ m, selectedNote, onSelectItem }: { m: Materials; selectedNote: number; onSelectItem: ItemProps['onSelectItem'] }) {
-  const { x, y, width, height } = LAYOUT.pinboard;
+  const { x, y, width, height } = LAYOUT.wall.pinboard;
   const front = BOARD_DEPTH / 2 + 0.001;
 
   return (

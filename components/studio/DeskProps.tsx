@@ -39,7 +39,7 @@ const PENS: { dir: number; tilt: number; length: number; role: 'woodDark' | 'lam
 function PenCup({ m }: { m: Materials }) {
   const { radius, height } = PEN_CUP;
   return (
-    <group position={LAYOUT.penCup.position}>
+    <group position={LAYOUT.desk.penCup.position}>
       <mesh position={[0, height / 2, 0]} material={m.penCup} castShadow receiveShadow>
         <cylinderGeometry args={[radius, radius * 0.92, height, 28, 1, true]} />
       </mesh>
@@ -65,7 +65,7 @@ function PenCup({ m }: { m: Materials }) {
 
 /** Thin felt pad with rounded corners (a rounded rectangle, extruded). */
 function DeskMat({ m }: { m: Materials }) {
-  const { position, width, depth, cornerRadius: r } = LAYOUT.deskMat;
+  const { position, width, depth, cornerRadius: r } = LAYOUT.desk.mat;
   const shape = useMemo(() => {
     const w = width / 2;
     const d = depth / 2;
@@ -99,7 +99,7 @@ const MOUSE = { halfWidth: 0.031, height: 0.029, halfLength: 0.054 };
 function Mouse({ m }: { m: Materials }) {
   const { halfWidth, height, halfLength } = MOUSE;
   return (
-    <group position={LAYOUT.mouse.position} rotation={[0, LAYOUT.mouse.rotationY, 0]}>
+    <group position={LAYOUT.desk.mouse.position} rotation={[0, LAYOUT.desk.mouse.rotationY, 0]}>
       {/* Upper half of a sphere, scaled into a dome; highest a bit toward the back like a real mouse */}
       <mesh scale={[halfWidth, height, halfLength]} position={[0, 0, 0.006]} material={m.whitePlastic} castShadow receiveShadow>
         <sphereGeometry args={[1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
@@ -114,10 +114,10 @@ function Mouse({ m }: { m: Materials }) {
 
 /* ------------------------------------------------------------- coaster -- */
 
-/** Dark wood disc with a low lip (darker than the desk so it reads), under the mug (LAYOUT.mug sits on its top). */
+/** Dark wood disc with a low lip (darker than the desk so it reads), under the mug (LAYOUT.desk.mug sits on its top). */
 function Coaster({ m }: { m: Materials }) {
-  const { radius, thickness } = LAYOUT.coaster;
-  const [x, y, z] = LAYOUT.mug.position;
+  const { radius, thickness } = LAYOUT.desk.coaster;
+  const [x, y, z] = LAYOUT.desk.mug.position;
   return (
     <group position={[x + CUP.offsetX, y - thickness, z]}>
       <mesh position={[0, thickness / 2, 0]} material={m.woodDark} castShadow receiveShadow>
@@ -165,7 +165,7 @@ function WaterBottle({ m }: { m: Materials }) {
   const glass = useMemo(() => lathePoints(BOTTLE_PROFILE), []);
   const water = useMemo(() => lathePoints(WATER_PROFILE), []);
   return (
-    <group position={LAYOUT.bottle.position}>
+    <group position={LAYOUT.desk.bottle.position}>
       <mesh material={m.water} renderOrder={1}>
         <latheGeometry args={[water, 40]} />
       </mesh>

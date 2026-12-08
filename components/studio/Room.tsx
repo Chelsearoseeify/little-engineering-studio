@@ -74,7 +74,7 @@ export function Room({ m, reducedMotion }: { m: Materials; reducedMotion: boolea
 
 /** Rectangular carpet: a dark border slab with a lighter field inset on top. */
 function Carpet({ m }: { m: Materials }) {
-  const { centerX, centerZ, width, depth, border, rotationY } = LAYOUT.carpet;
+  const { centerX, centerZ, width, depth, border, rotationY } = LAYOUT.floor.carpet;
   return (
     <group position={[centerX, 0, centerZ]} rotation={[0, rotationY, 0]}>
       <RoundedBox args={[width, 0.012, depth]} radius={0.005} position={[0, 0.006, 0]} material={m.carpetBorder} receiveShadow />

@@ -53,7 +53,7 @@ Missing from the first draft. Every station must be reachable in three ways:
 
 Do these before adding objects: they decide the first impression.
 
-- **Heading readability:** ✅ sheer dark-plum curtains across the window (`Curtains.tsx`, `LAYOUT.curtains`) calm the window behind the white text. Re-check after the camera change.
+- **Heading readability:** ✅ sheer dark-plum curtains across the window (`Curtains.tsx`, `LAYOUT.window.curtains`) calm the window behind the white text. Re-check after the camera change.
 - **Camera framing:** try a slightly lower angle so the desk and monitor dominate; the window and hanging chair support them.
 - **Navigation bar:** a conventional nav (Work, About, How I think, Toolbox, Contact, Credits) next to the 3D paths.
 - **Mobile:** recompose the camera for portrait instead of shrinking the desktop view. Panels become bottom sheets. *(Partly done: every view has a `narrow` pose.)*

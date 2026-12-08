@@ -72,7 +72,7 @@ interface PanelSpec {
 /** Where the moon appears on the curtain plane from the overview camera (parallax), for the glow. */
 function moonOnCurtain(): { y: number; z: number } {
   const [cx, cy, cz] = views.overview.position;
-  const t = (LAYOUT.curtains.x - MOON.x) / (cx - MOON.x);
+  const t = (LAYOUT.window.curtains.x - MOON.x) / (cx - MOON.x);
   return { y: MOON.y + t * (cy - MOON.y), z: MOON.z + t * (cz - MOON.z) };
 }
 
@@ -106,7 +106,7 @@ function rowHeights(rodY: number, hemY: number): number[] {
 }
 
 function panelGeometry({ outer, inner, pull }: PanelSpec, seed: number): BufferGeometry {
-  const { x, rodY, hemY, tieY } = LAYOUT.curtains;
+  const { x, rodY, hemY, tieY } = LAYOUT.window.curtains;
   const width = Math.abs(inner - outer);
   const dir = Math.sign(inner - outer);
   const pleats = Math.max(3, Math.round(width * PLEATS_PER_METER));
@@ -254,10 +254,10 @@ function createCloth(): Cloth {
  * (centerX, centerZ, radius, height). Only the floor cushions for now.
  */
 function keepOutZones(): Vector4[] {
-  const { radius, height } = LAYOUT.floorCushionBounds;
-  return LAYOUT.floorCushions.map(({ position: [x, , z] }) => new Vector4(x, z, radius, height));
+  const { radius, height } = LAYOUT.floor.cushionBounds;
+  return LAYOUT.floor.cushions.map(({ position: [x, , z] }) => new Vector4(x, z, radius, height));
 }
-const KEEP_OUT_COUNT = LAYOUT.floorCushions.length;
+const KEEP_OUT_COUNT = LAYOUT.floor.cushions.length;
 
 /** MeshStandardMaterial (so the room lights still shade it) plus the fabric tweaks above. */
 function createClothMaterial(uniforms: ClothUniforms): MeshStandardMaterial {
@@ -340,7 +340,7 @@ function createClothMaterial(uniforms: ClothUniforms): MeshStandardMaterial {
 }
 
 export function Curtains({ m, reducedMotion }: { m: Materials; reducedMotion: boolean }) {
-  const { x, rodY, rodFrom, rodTo, panels } = LAYOUT.curtains;
+  const { x, rodY, rodFrom, rodTo, panels } = LAYOUT.window.curtains;
   const invalidate = useThree((s) => s.invalidate);
 
   const cloth = useMemo(() => createCloth(), []);

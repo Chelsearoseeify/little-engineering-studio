@@ -322,7 +322,7 @@ export const ASSETS = {
       license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
     },
   },
-  /** Alternative desk (swap in Blockout.tsx, footprint in LAYOUT.desk). */
+  /** Alternative desk (swap in Blockout.tsx, footprint in LAYOUT.desk.frame). */
   vintageTable: {
     url: '/models/vintage-table.glb',
     // Long side runs along the model's z axis → turn it to face the camera.
@@ -341,7 +341,7 @@ export const ASSETS = {
   },
   officeChair: {
     url: '/models/office-chair.glb',
-    // Model faces +z; turn it so the seat faces the desk (LAYOUT.chair adds the angle).
+    // Model faces +z; turn it so the seat faces the desk (LAYOUT.floor.chair adds the angle).
     rotationY: Math.PI,
     // Uniform scale: real chair is ~1.06 m, slightly smaller reads cozier → seat ≈ 0.42 m.
     fit: { height: 1.0 },

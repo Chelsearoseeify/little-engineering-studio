@@ -4,7 +4,7 @@ import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { folder, useControls } from 'leva';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { palette, sceneTones } from '@/lib/palette';
-import { LAYOUT, MOON_LIGHT_POSITION } from '@/lib/layout';
+import { LAYOUT } from '@/lib/layout';
 import type { Vec3 } from '@/lib/views';
 import { stringLightSpanCenters } from './WallDecor';
 
@@ -33,9 +33,9 @@ const WINDOW_GLOW = {
 };
 
 const FLOOR_LAMP_BULB: Vec3 = [
-  LAYOUT.floorLamp.position[0] + LAYOUT.floorLampBulb[0],
-  LAYOUT.floorLamp.position[1] + LAYOUT.floorLampBulb[1],
-  LAYOUT.floorLamp.position[2] + LAYOUT.floorLampBulb[2],
+  LAYOUT.floor.lamp.position[0] + LAYOUT.floor.lamp.bulb[0],
+  LAYOUT.floor.lamp.position[1] + LAYOUT.floor.lamp.bulb[1],
+  LAYOUT.floor.lamp.position[2] + LAYOUT.floor.lamp.bulb[2],
 ];
 
 export function Lighting() {
@@ -74,7 +74,7 @@ export function Lighting() {
 
       {/* Moonlight from outside the left wall: walls cast shadows, so it only enters through the arched window */}
       <directionalLight
-        position={MOON_LIGHT_POSITION}
+        position={LAYOUT.window.moonLight}
         color={l.moonColor}
         intensity={l.moonIntensity}
         castShadow
@@ -107,7 +107,7 @@ export function Lighting() {
       />
 
       {/* Warm desk lamp. No shadows: a second shadow map is the first thing perf would cut. */}
-      <pointLight position={LAYOUT.lampBulb} color={l.lampColor} intensity={l.lampIntensity} distance={4} decay={2} />
+      <pointLight position={LAYOUT.desk.lamp.bulb} color={l.lampColor} intensity={l.lampIntensity} distance={4} decay={2} />
 
       {/* Floor lamp by the hanging chair. Shadowless, like the desk lamp. */}
       <pointLight position={FLOOR_LAMP_BULB} color={l.lampColor} intensity={l.floorLampIntensity} distance={3} decay={2} />

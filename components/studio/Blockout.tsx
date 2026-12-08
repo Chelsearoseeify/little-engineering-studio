@@ -40,53 +40,53 @@ export function Blockout({ materials, onSelectMonitor, onSelectReceipt, reducedM
       <WallDecor m={materials} selection={selection} onSelectItem={onSelectItem} />
       {/* Real model; the blockout desk shows while it loads */}
       <Suspense fallback={<BlockoutDesk m={materials} />}>
-        <Asset spec={ASSETS.deskSetDesk} position={LAYOUT.desk.position} materials={materials} />
+        <Asset spec={ASSETS.deskSetDesk} position={LAYOUT.desk.frame.position} materials={materials} />
       </Suspense>
       <Monitor m={materials} onSelect={onSelectMonitor} />
       <Suspense
         fallback={
-          <RoundedBox args={[0.38, 0.02, 0.13]} radius={0.008} position={[LAYOUT.keyboard.position[0], DESK_TOP + 0.01, LAYOUT.keyboard.position[2]]} material={materials.plastic} castShadow />
+          <RoundedBox args={[0.38, 0.02, 0.13]} radius={0.008} position={[LAYOUT.desk.keyboard.position[0], DESK_TOP + 0.01, LAYOUT.desk.keyboard.position[2]]} material={materials.plastic} castShadow />
         }
       >
-        <Asset spec={ASSETS.computerKeyboard} {...LAYOUT.keyboard} materials={materials} />
+        <Asset spec={ASSETS.computerKeyboard} {...LAYOUT.desk.keyboard} materials={materials} />
       </Suspense>
       <Suspense fallback={null}>
-        <Asset spec={ASSETS.laptop} {...LAYOUT.laptop} materials={materials} />
+        <Asset spec={ASSETS.laptop} {...LAYOUT.desk.laptop} materials={materials} />
       </Suspense>
       <Suspense fallback={<BlockoutMug m={materials} />}>
-        <Asset spec={ASSETS.coffeeMug} position={LAYOUT.mug.position} materials={materials} />
+        <Asset spec={ASSETS.coffeeMug} position={LAYOUT.desk.mug.position} materials={materials} />
         <Coffee m={materials} reducedMotion={reducedMotion} />
       </Suspense>
       <Lamp m={materials} />
       <FloorLamp m={materials} />
       <DeskProps m={materials} />
       <Suspense fallback={null}>
-        <Asset spec={ASSETS.notepad} {...LAYOUT.notepad} materials={materials} />
+        <Asset spec={ASSETS.notepad} {...LAYOUT.desk.notepad} materials={materials} />
       </Suspense>
       <Receipt m={materials} onSelect={onSelectReceipt} />
       <Suspense fallback={null}>
-        <Asset spec={ASSETS.floorCushionCream} {...LAYOUT.floorCushions[0]} materials={materials} />
-        <Asset spec={ASSETS.floorCushionMauve} {...LAYOUT.floorCushions[1]} materials={materials} />
+        <Asset spec={ASSETS.floorCushionCream} {...LAYOUT.floor.cushions[0]} materials={materials} />
+        <Asset spec={ASSETS.floorCushionMauve} {...LAYOUT.floor.cushions[1]} materials={materials} />
       </Suspense>
       <Suspense fallback={<Chair m={materials} />}>
         <Asset
           spec={ASSETS.officeChair}
-          position={LAYOUT.chair.position}
-          rotationY={LAYOUT.chair.rotationY}
+          position={LAYOUT.floor.chair.position}
+          rotationY={LAYOUT.floor.chair.rotationY}
           materials={materials}
         />
       </Suspense>
       <Suspense fallback={<Plant m={materials} />}>
-        <Asset spec={ASSETS.monstera} position={LAYOUT.plant.position} materials={materials} />
+        <Asset spec={ASSETS.monstera} position={LAYOUT.floor.plant.position} materials={materials} />
       </Suspense>
       <Suspense fallback={null}>
         <HangingChair m={materials} />
       </Suspense>
       <Suspense fallback={null}>
-        <Asset spec={ASSETS.rhyzomePlant} {...LAYOUT.deskPlant} materials={materials} />
+        <Asset spec={ASSETS.rhyzomePlant} {...LAYOUT.desk.plant} materials={materials} />
       </Suspense>
       <Suspense fallback={null}>
-        <Asset spec={ASSETS.indoorPlant} {...LAYOUT.windowPlant} materials={materials} />
+        <Asset spec={ASSETS.indoorPlant} {...LAYOUT.window.sillPlant} materials={materials} />
       </Suspense>
     </group>
   );
@@ -98,7 +98,7 @@ type PartProps = { m: Materials };
 
 /** Placeholder desk — shown while the real model loads. */
 function BlockoutDesk({ m }: PartProps) {
-  const { position, width, depth } = LAYOUT.desk;
+  const { position, width, depth } = LAYOUT.desk.frame;
   const legH = DESK_TOP - 0.05;
   const drawerW = 0.4;
   const drawerX = width / 2 - drawerW / 2 - 0.02;
@@ -173,7 +173,7 @@ function Monitor({ m, onSelect }: PartProps & { onSelect: () => void }) {
   return (
     <group onClick={handleClick} onPointerOver={(e) => setHover(e, true)} onPointerOut={(e) => setHover(e, false)}>
       <Suspense fallback={<BlockoutMonitor m={m} />}>
-        <Asset spec={ASSETS.computerMonitor} {...LAYOUT.monitor} materials={m} />
+        <Asset spec={ASSETS.computerMonitor} {...LAYOUT.desk.monitor} materials={m} />
       </Suspense>
     </group>
   );
@@ -182,7 +182,7 @@ function Monitor({ m, onSelect }: PartProps & { onSelect: () => void }) {
 /** Placeholder monitor — shown while the real model loads. */
 function BlockoutMonitor({ m }: PartProps) {
   return (
-    <group position={LAYOUT.monitor.position}>
+    <group position={LAYOUT.desk.monitor.position}>
       <group>
         <RoundedBox args={[0.22, 0.015, 0.15]} radius={0.006} position={[0, 0.0075, -0.02]} material={m.device} castShadow />
         <RoundedBox args={[0.05, 0.22, 0.03]} radius={0.012} position={[0, 0.12, -0.04]} material={m.device} castShadow />
@@ -200,7 +200,7 @@ function BlockoutMonitor({ m }: PartProps) {
 /** Placeholder mug — shown while the real model loads. */
 function BlockoutMug({ m }: PartProps) {
   return (
-    <group position={LAYOUT.mug.position}>
+    <group position={LAYOUT.desk.mug.position}>
       <mesh position={[0, 0.045, 0]} material={m.ceramic} castShadow>
         <cylinderGeometry args={[0.038, 0.034, 0.09, 24]} />
       </mesh>
@@ -220,7 +220,7 @@ function Lamp({ m }: PartProps) {
   const head: Vec3 = [-0.18, 0.46, 0.08];
 
   return (
-    <group position={LAYOUT.lamp.position}>
+    <group position={LAYOUT.desk.lamp.position}>
       <mesh position={[0, 0.0125, 0]} material={m.lampShade} castShadow>
         <cylinderGeometry args={[0.08, 0.09, 0.025, 32]} />
       </mesh>
@@ -253,7 +253,7 @@ const TRIPOD_FEET: Vec3[] = [0, 1, 2].map((i) => {
 function FloorLamp({ m }: PartProps) {
   const { shadeY, shadeHeight, shadeTop, shadeBottom } = FLOOR_LAMP;
   return (
-    <group position={LAYOUT.floorLamp.position}>
+    <group position={LAYOUT.floor.lamp.position}>
       {TRIPOD_FEET.map((foot, i) => (
         <Segment key={i} from={foot} to={TRIPOD_APEX} radius={0.012} material={m.wood} />
       ))}
@@ -262,7 +262,7 @@ function FloorLamp({ m }: PartProps) {
       <mesh position={[0, shadeY, 0]} material={m.lampShade} castShadow>
         <cylinderGeometry args={[shadeTop, shadeBottom, shadeHeight, 40, 1, true]} />
       </mesh>
-      <mesh position={LAYOUT.floorLampBulb} material={m.bulb}>
+      <mesh position={LAYOUT.floor.lamp.bulb} material={m.bulb}>
         <sphereGeometry args={[0.04, 20, 14]} />
       </mesh>
     </group>
@@ -302,7 +302,7 @@ function Segment({ from, to, radius, material }: { from: Vec3; to: Vec3; radius:
 /* --------------------------------------------------------------- chair -- */
 
 function Chair({ m }: PartProps) {
-  const { position, rotationY } = LAYOUT.chair;
+  const { position, rotationY } = LAYOUT.floor.chair;
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh position={[0, 0.03, 0]} material={m.device} castShadow receiveShadow>
@@ -332,7 +332,7 @@ function Chair({ m }: PartProps) {
 const HANGING_CHAIR_HOOK: Vec3 = [0, 2.25, -0.087];
 
 function HangingChair({ m }: PartProps) {
-  const { position, rotationY } = LAYOUT.hangingChair;
+  const { position, rotationY } = LAYOUT.floor.hangingChair;
   const [hx, hy, hz] = HANGING_CHAIR_HOOK;
   // Rope from the hook up to the top of the walls (the camera never sees the ceiling).
   const ropeLength = LAYOUT.room.wallHeight - position[1] - hy;
@@ -373,7 +373,7 @@ const LEAVES = makeLeaves();
 
 function Plant({ m }: PartProps) {
   return (
-    <group position={LAYOUT.plant.position}>
+    <group position={LAYOUT.floor.plant.position}>
       <mesh position={[0, 0.18, 0]} material={m.ceramic} castShadow receiveShadow>
         <cylinderGeometry args={[0.2, 0.15, 0.36, 32]} />
       </mesh>

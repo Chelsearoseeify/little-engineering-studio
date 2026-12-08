@@ -36,20 +36,20 @@ export const views = {
     narrow: { position: [0, 1.95, 1.67], target: [0, 0.62, -1.93] },
   },
   pinboard: {
-    // Straight at the board (LAYOUT.pinboard), target offset right so it sits left of the panel.
+    // Straight at the board (LAYOUT.wall.pinboard), target offset right so it sits left of the panel.
     position: [0.25, 1.8, 0.4],
     target: [0.25, 1.68, -2.2],
     // Portrait: further back so the 0.9 m board fits the width; board in the top half.
     narrow: { position: [-0.1, 2.85, 2.1], target: [-0.1, 1.3, -2.2] },
   },
   bookshelf: {
-    // Straight at the shelves (LAYOUT.shelves), offset like the pinboard view.
+    // Straight at the shelves (LAYOUT.wall.shelves), offset like the pinboard view.
     position: [1.1, 1.88, 0.4],
     target: [1.1, 1.76, -2.2],
     narrow: { position: [0.78, 2.9, 1.9], target: [0.78, 1.38, -2.2] },
   },
   receipt: {
-    // Looking down at the receipt on the desk (LAYOUT.receipt), close enough to
+    // Looking down at the receipt on the desk (LAYOUT.desk.receipt), close enough to
     // read its print; target offset right so it sits left of the credits panel.
     position: [0.98, 1.3, -1.08],
     target: [0.98, 0.75, -1.56],
