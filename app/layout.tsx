@@ -15,7 +15,8 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: 'Selene — The Little Engineering Studio',
-  description: 'Frontend engineer building thoughtful, scalable and delightful products.',
+  description:
+    'Software engineer specializing in frontend development, with a soft spot for thoughtful design and intuitive experiences.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

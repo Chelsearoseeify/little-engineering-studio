@@ -7,7 +7,7 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: 1.5rem;
-  color: var(--color-lavender);
+  color: color-mix(in oklab, var(--color-lavender) 60%, var(--color-warm-cream)); /* lighter lavender, warmed toward the cream text */
 }
 
 .title {
@@ -28,4 +28,5 @@
   font-size: 1.05rem;
   line-height: 1.6;
   opacity: 0.85;
+  text-shadow: 0 1px 10px rgb(57 38 63 / 0.9); /* separates it from the window bars behind */
 }

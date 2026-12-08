@@ -27,7 +27,7 @@ export function StudioNav({ view, onNavigate, onHome }: StudioNavProps) {
   return (
     <header className={styles.navBar}>
       <button type="button" className={styles.navBrand} onClick={onHome} aria-current={view === 'overview' ? 'page' : undefined}>
-        Selene<span className={styles.srOnly}>, back to the studio overview</span>
+        The little engineering studio<span className={styles.srOnly}>, back to the studio overview</span>
       </button>
       <nav aria-label="Main">
         <ul className={styles.navList}>

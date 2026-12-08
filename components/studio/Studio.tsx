@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
+import { IconArrowRight } from '@tabler/icons-react';
 import { PINBOARD_NOTES, SHELF_BOOKS, type Selection } from '@/lib/content';
 import type { ViewId } from '@/lib/camera';
 import { CreditsPanel } from './panels/CreditsPanel';
@@ -116,7 +117,7 @@ export function Studio({ children }: StudioProps) {
             aria-controls={PROJECT_PANEL_ID}
             aria-expanded={view === 'monitor'}
           >
-            Explore my work <span aria-hidden="true">→</span>
+            Explore my work <IconArrowRight size={18} stroke={2} aria-hidden="true" />
           </button>
         </div>
       </div>

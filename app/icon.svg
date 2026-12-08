@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Desk lamp with a warm glow: the studio's lamp, in the site palette. -->
+  <defs>
+    <radialGradient id="glow" cx="22.4" cy="17" r="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffba75" stop-opacity="0.9" />
+      <stop offset="0.4" stop-color="#ffba75" stop-opacity="0.5" />
+      <stop offset="1" stop-color="#ffba75" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="beam" x1="21.5" y1="15.2" x2="29.5" y2="26.7" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffba75" stop-opacity="0.3" />
+      <stop offset="1" stop-color="#ffba75" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id="tile">
+      <rect width="32" height="32" rx="7" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="32" height="32" fill="#39263f" />
+
+    <!-- Light: soft halo plus a beam spilling out of the shade -->
+    <circle cx="22.4" cy="17" r="12" fill="url(#glow)" />
+    <path d="M26.4 11.8 L38.5 20.4 L20.5 33 L16.6 18.6 Z" fill="url(#beam)" />
+
+    <!-- Lamp: base, two-part arm, then bulb tucked under the shade's rim -->
+    <rect x="4" y="25.6" width="11" height="3" rx="1.5" fill="#b99ae8" />
+    <path d="M9.5 26 L7 15 L16 8.4" fill="none" stroke="#b99ae8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="21.8" cy="15.7" r="2.3" fill="#f3dfcf" />
+    <path d="M15.9 10.6 L19.1 8.4 L26.4 11.8 L16.6 18.6 Z" fill="#b99ae8" stroke="#b99ae8" stroke-width="1.2" stroke-linejoin="round" />
+  </g>
+</svg>
