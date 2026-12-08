@@ -24,6 +24,8 @@ interface AssetProps {
   position: Vec3;
   rotationY?: number;
   materials: Materials;
+  /** Color texture drawn in code, applied to every part through the model's own UVs (e.g. the receipt print). */
+  map?: Texture;
 }
 
 interface Part {
@@ -42,17 +44,25 @@ interface Part {
  * 4. Optionally rebuild box-shaped parts as rounded boxes.
  *
  * The result is plain meshes using our materials — the model's own materials
- * and textures are discarded, except the alpha of `cutout` parts.
+ * and textures are discarded, except the alpha of `cutout` parts. A `map`
+ * prop can add a texture made in code instead.
  */
-export function Asset({ spec, position, rotationY = 0, materials }: AssetProps) {
+export function Asset({ spec, position, rotationY = 0, materials, map }: AssetProps) {
   const { scene } = useGLTF(spec.url);
   const parts = useMemo(() => buildParts(scene, spec), [scene, spec]);
 
   // Cutout parts: role material + the model's texture (white-ish mask, alpha = shape).
+  // With a `map` prop: role material tinted by that texture, both sides visible.
   const partMaterials = useMemo(
     () =>
       parts.map((part): Material => {
         const base = materials[part.role];
+        if (map) {
+          const material = (base as MeshStandardMaterial).clone();
+          material.map = map;
+          material.side = DoubleSide;
+          return material;
+        }
         if (!part.cutoutMap) return base;
         const material = (base as MeshStandardMaterial).clone();
         material.map = part.cutoutMap;
@@ -61,7 +71,7 @@ export function Asset({ spec, position, rotationY = 0, materials }: AssetProps) 
         material.side = DoubleSide;
         return material;
       }),
-    [parts, materials],
+    [parts, materials, map],
   );
 
   useEffect(() => () => parts.forEach((p) => p.geometry.dispose()), [parts]);

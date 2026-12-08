@@ -76,7 +76,7 @@ export const ASSETS = {
   coffeeMug: {
     url: '/models/coffee-mug.glb',
     fit: { height: 0.095 },
-    materials: { '*': 'ceramic' },
+    materials: { '*': 'creamCeramic' },
     credit: {
       title: 'Coffee Mug',
       author: 'The Lister',
@@ -104,7 +104,7 @@ export const ASSETS = {
     url: '/models/rhyzome-plant.glb',
     // Source is 1.81 m tall; desk-sized.
     fit: { height: 0.4 },
-    materials: { concrete_pot_lambert3_0: 'ceramic', '*': 'leaf' },
+    materials: { concrete_pot_lambert3_0: 'terracotta', '*': 'leaf' },
     credit: {
       title: 'Rhyzome Plant',
       author: 'Blizzy',
@@ -303,6 +303,22 @@ export const ASSETS = {
       title: 'Office decor notepad',
       author: 'Chenchanchong',
       source: 'https://sketchfab.com/3d-models/office-decor-notepad-9fa709af7b10416e89930e1c00dc597a',
+      license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
+    },
+  },
+  /**
+   * Curled receipt on the desk: opens the credits. The model's own print (a
+   * store receipt) was stripped offline; ours is drawn in code (Receipt in
+   * Blockout.tsx) onto the same UVs. Model is ~2 × 1 units → 16 × 8 cm.
+   */
+  receipt: {
+    url: '/models/receipt.glb',
+    fit: { width: 0.16 },
+    materials: { '*': 'paper' },
+    credit: {
+      title: 'Receipt',
+      author: 'evansharp',
+      source: 'https://sketchfab.com/3d-models/receipt-49d7eda516c544a49727f0c92a9a9725',
       license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
     },
   },

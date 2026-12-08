@@ -7,6 +7,10 @@ import type { Vec3 } from './views';
  */
 
 export const DESK_TOP = 0.75;
+/** Desk pad thickness: the keyboard and mouse sit on top of it. */
+export const DESK_MAT_THICKNESS = 0.004;
+const DESK_MAT_TOP = DESK_TOP + DESK_MAT_THICKNESS;
+const COASTER_THICKNESS = 0.006;
 
 export const LAYOUT = {
   /**
@@ -59,18 +63,31 @@ export const LAYOUT = {
   // Vintage table: position z -1.735, depth 0.87.
   desk: { position: [0.15, 0, -1.81] as Vec3, width: 1.72, depth: 0.72 },
   monitor: { position: [0, DESK_TOP, -1.95] as Vec3, rotationY: 0 },
-  keyboard: { position: [0, DESK_TOP, -1.65] as Vec3, rotationY: 0 },
+  keyboard: { position: [0, DESK_MAT_TOP, -1.65] as Vec3, rotationY: 0 },
+  /**
+   * Felt desk pad under the keyboard and mouse (center on the desk, size in m).
+   * Clear of the notepad (left) and the mug (right).
+   */
+  deskMat: { position: [0.07, DESK_TOP, -1.64] as Vec3, width: 0.62, depth: 0.3, cornerRadius: 0.025 },
+  /** Mouse on the pad, right of the keyboard, turned a little toward the chair. */
+  mouse: { position: [0.29, DESK_MAT_TOP, -1.62] as Vec3, rotationY: -0.12 },
   /** Laptop right of the monitor, turned a little toward the chair. */
   laptop: { position: [0.5, DESK_TOP, -1.9] as Vec3, rotationY: -0.35 },
   lamp: { position: [0.8, DESK_TOP, -1.98] as Vec3 },
   /** Tripod floor lamp between the hanging chair and the desk (built in Blockout.tsx). */
   floorLamp: { position: [-1.0, 0, -1.95] as Vec3 },
   /** Open notepad with its pen, front-left of the keyboard. */
-  notepad: { position: [-0.44, DESK_TOP, -1.6] as Vec3, rotationY: 0.2 },
-  /** Pen cup at the back-left corner, beside the desk plant. */
-  penCup: { position: [-0.62, DESK_TOP, -1.8] as Vec3 },
-  /** Right of the keyboard (was the blockout mug inside the monitor group). */
-  mug: { position: [0.42, DESK_TOP, -1.63] as Vec3 },
+  notepad: { position: [-0.5, DESK_TOP, -1.8] as Vec3, rotationY: 0.2 },
+  /** Receipt (credits) at the front-right corner of the desk, past the mug. Turned so its print reads from the chair (long side toward the camera). */
+  receipt: { position: [0.7, DESK_TOP, -1.65] as Vec3, rotationY: 1.5 * Math.PI - 0.3 },
+  /** Pen cup in the back-left corner against the wall, beside the desk plant. */
+  penCup: { position: [-0.64, DESK_TOP, -2.08] as Vec3 },
+  /** Wooden coaster under the mug (centered on the cup, not the handle). */
+  coaster: { radius: 0.056, thickness: COASTER_THICKNESS },
+  /** Coffee mug left of the pad, standing on its coaster. */
+  mug: { position: [-0.25, DESK_TOP + COASTER_THICKNESS, -1.85] as Vec3 },
+  /** Glass water bottle with a cork cap, right of the pad, in front of the laptop. */
+  bottle: { position: [0.8, DESK_TOP, -1.8] as Vec3 },
   /** World position of the lamp bulb — used by Lighting for the warm light. */
   lampBulb: [0.58, 1.14, -1.88] as Vec3,
   /** Floor lamp bulb, relative to LAYOUT.floorLamp.position — used by Lighting. */
@@ -78,15 +95,21 @@ export const LAYOUT = {
   chair: { position: [0.05, 0, -1.05] as Vec3, rotationY: 0.35 },
   /** Monstera on the floor, right of the desk (desk right edge x ≈ 1.01). */
   plant: { position: [1.35, 0, -1.95] as Vec3 },
-  /** Small plant on the desk, left of the monitor. */
-  deskPlant: { position: [-0.5, DESK_TOP, -1.98] as Vec3, rotationY: 0.4 },
+  /** Small plant on the desk, against the wall left of the monitor, next to the pen cup. */
+  deskPlant: { position: [-0.44, DESK_TOP, -2.05] as Vec3, rotationY: 0.4 },
   /** On the window sill (top at window.sill, board x -2.22..-2.06, runs z -1.61..0.91), at its front/left-on-screen end. */
   windowPlant: { position: [-2.14, 0.42, 0.62] as Vec3, rotationY: 0 },
-  /** Two big floor cushions (≈85 cm) under the window, overlapping a little. */
+  /**
+   * Two big floor cushions (≈85 × 86 × 22 cm) under the window, overlapping a
+   * little. Kept clear of the curtains at rest (x ≥ -1.42: back edge ≈ -1.94);
+   * when the curtains sway they stop at the cushions (keep-out zones in Curtains.tsx).
+   */
   floorCushions: [
-    { position: [-1.7, 0, -0.62] as Vec3, rotationY: 0.3 },
-    { position: [-1.62, 0, 0.12] as Vec3, rotationY: -0.45 },
+    { position: [-1.42, 0, -0.62] as Vec3, rotationY: 0.3 },
+    { position: [-1.36, 0, 0.12] as Vec3, rotationY: -0.45 },
   ],
+  /** Footprint used by the curtains' keep-out zones: radius from the cushion center, height. */
+  floorCushionBounds: { radius: 0.52, height: 0.22 },
   /**
    * Back-wall decor above the desk (wall face at z = room.back). x/y are the
    * center on the wall, sizes in meters.

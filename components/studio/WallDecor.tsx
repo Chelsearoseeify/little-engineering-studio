@@ -215,15 +215,28 @@ interface Placed {
   rotation: Vec3;
 }
 
-/** Upright books side by side; a leaning book pivots on its bottom corner against its neighbor. */
+/**
+ * Upright books side by side. A leaning book tilts back toward the row: its
+ * top-left corner rests against the previous book, its base sits out from it.
+ */
 function placeRow(books: Book[]): Placed[] {
   let cursor = 0;
   return books.map((book) => {
     const lean = book.lean ?? 0;
-    const x = cursor + (lean ? (Math.sin(lean) * book.height) / 2 + book.width / 2 : book.width / 2);
-    const y = (Math.cos(lean) * book.height) / 2 + (lean ? (Math.sin(lean) * book.width) / 2 : 0);
-    cursor += lean ? Math.sin(lean) * book.height + book.width : book.width + 0.002;
-    return { book, position: [x, y, 0], rotation: [0, 0, -lean] };
+    const { width: w, height: h } = book;
+    if (!lean) {
+      const placed: Placed = { book, position: [cursor + w / 2, h / 2, 0], rotation: [0, 0, 0] };
+      cursor += w + 0.002;
+      return placed;
+    }
+    // Rotated counter-clockwise by `lean`: leftmost point is the top-left corner
+    // (touching the neighbor at x = cursor), lowest point the bottom-left corner (on the shelf).
+    const sin = Math.sin(lean);
+    const cos = Math.cos(lean);
+    const x = cursor + (w / 2) * cos + (h / 2) * sin;
+    const y = (w / 2) * sin + (h / 2) * cos;
+    cursor += w * cos + h * sin;
+    return { book, position: [x, y, 0], rotation: [0, 0, lean] };
   });
 }
 

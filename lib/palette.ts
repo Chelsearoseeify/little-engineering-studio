@@ -28,9 +28,20 @@ export const sceneTones = {
   paper: '#F6EEE6',
   /** Muted rose (notepad sticker; was the hanging-chair blanket). */
   blanket: '#B07A8C',
+  /** Felt desk pad: dark plum, a calm base under the white keyboard and mouse. */
+  deskMat: '#4E3B57',
+  /** Desk plant pot: darker terracotta than the peach ceramic. */
+  terracotta: '#8A5446',
+  /** Pen cup: dusty plum, a step lighter than the desk pad so they read as a pair. */
+  penCup: '#6E4F6E',
+  /** Water bottle: near-white glass, water a faint cool tint. */
+  glass: '#F4F1F6',
+  water: '#CFE0EA',
+  /** Coffee in the mug. */
+  coffee: '#3B2419',
   /** Rose pink: notepad tab (also fits the unused pink headphones). */
   rosePlastic: '#D99AAE',
-  nightSky: '#4A4C8C',
+  nightSky: '#3C3D78',
   moonlight: '#A9B4F0',
   clay: '#D8CCD6',
   /** Computer case — near-white, a touch warm so it sits in the dusk light. */

@@ -1,4 +1,4 @@
-import { DoubleSide, MeshStandardMaterial } from 'three';
+import { DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial } from 'three';
 import { palette, sceneTones } from './palette';
 
 /**
@@ -27,7 +27,14 @@ export type MaterialRole =
   | 'paper'
   | 'fairyBulb'
   | 'blanket'
+  | 'deskMat'
+  | 'coffee'
+  | 'terracotta'
+  | 'penCup'
+  | 'creamCeramic'
   | 'rosePlastic'
+  | 'glass'
+  | 'water'
   | 'screen'
   | 'bulb'
   | 'moon'
@@ -37,6 +44,14 @@ export type Materials = Record<MaterialRole, MeshStandardMaterial>;
 
 const matte = (color: string, roughness = 0.85) =>
   new MeshStandardMaterial({ color, roughness, metalness: 0 });
+
+/**
+ * Cheap see-through glass: plain alpha blending (no transmission pass) with
+ * a clearcoat so the lamp leaves a sharp highlight. depthWrite off so what's
+ * inside (water) still draws.
+ */
+const clear = (color: string, opacity: number) =>
+  new MeshPhysicalMaterial({ color, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity, depthWrite: false });
 
 const glow = (color: string, emissive: string, emissiveIntensity: number) =>
   new MeshStandardMaterial({ color, emissive, emissiveIntensity, roughness: 0.6, metalness: 0 });
@@ -70,12 +85,21 @@ export function createMaterials(): Materials {
     paper: matte(sceneTones.paper, 0.9),
     /** String-light bulbs: softer than the lamp bulb, many of them. */
     blanket,
+    deskMat: matte(sceneTones.deskMat, 1),
+    /** Slight sheen so the surface catches the lamp. */
+    coffee: matte(sceneTones.coffee, 0.25),
+    terracotta: matte(sceneTones.terracotta, 0.8),
+    penCup: matte(sceneTones.penCup, 0.6),
+    /** Glazed cream (coffee mug): smoother than the cushion fabric. */
+    creamCeramic: matte(palette.warmCream, 0.45),
     rosePlastic: matte(sceneTones.rosePlastic, 0.6),
+    glass: clear(sceneTones.glass, 0.22),
+    water: clear(sceneTones.water, 0.25),
     fairyBulb: glow(palette.amberGlow, palette.amberGlow, 1.8),
     screen: glow('#1E1828', palette.lavender, 0.4),
     bulb: glow(palette.amberGlow, palette.amberGlow, 2.5),
     moon: glow(palette.warmCream, palette.warmCream, 1.4),
-    nightSky: glow(sceneTones.nightSky, sceneTones.nightSky, 0.5),
+    nightSky: glow(sceneTones.nightSky, sceneTones.nightSky, 0.35),
   };
 }
 

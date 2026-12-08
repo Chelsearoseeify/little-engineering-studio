@@ -13,7 +13,7 @@ Status as of 2026-12-08: the room is furnished and live at https://little-engine
 | Object | Content | Priority | State |
 |---|---|---|---|
 | **Monitor** | **Selected work**: featured projects with case studies (problem, architecture, decisions, results). The main destination. | 1 | Clickable, placeholder panel |
-| **Notepad** (on the desk) | **Asset credits**: every model, its artist, source link, license and what was changed. | 1 (first to build) | ✅ Phase 0 |
+| **Receipt** (on the desk) | **Asset credits**: every model, its artist, source link, license and what was changed. | 1 (first to build) | ✅ Phase 0 |
 | **Pinboard** | **About me**: career milestones, experience, values, the story behind the work. | 2 | Clickable, placeholder notes |
 | **Bookshelf** | **How I think**: one book per engineering topic (architecture, design systems, state management, testing, technical decisions). | 2 | Clickable, placeholder books |
 | **Laptop** | **Toolbox**: technologies, tools and practices, grouped by purpose, not a wall of logos. | 3 | — |
@@ -22,8 +22,8 @@ Status as of 2026-12-08: the room is furnished and live at https://little-engine
 
 Changes from the first draft:
 
-- **Receipt → notepad.** The notepad model is already on the desk and fits the room, so it becomes the credits object instead of a new receipt model.
-- **No credits footer.** The notepad replaces it. The CC BY / BY-SA licenses need visible attribution even when WebGL fails, so the HTML "Credits" button (later the nav bar) opens the same panel.
+- **Receipt on the desk.** A receipt model with its own print drawn in code ("The Little Engineering Studio… credits inside"). The notepad stays as decoration.
+- **No credits footer.** The receipt replaces it. The CC BY / BY-SA licenses need visible attribution even when WebGL fails, so the HTML "Credits" button (later the nav bar) opens the same panel.
 - **No overlaps between stations.** Today the pinboard has an "Off the clock" note (belongs to the hanging chair) and a "Say hi" note (belongs to contact). The pinboard becomes career-only, so each topic has one home.
 - **Contact doesn't wait for the phone.** Contact is the point of a portfolio, so it goes in the nav bar now (email, LinkedIn, GitHub). The phone is added later as a fun 3D shortcut to it.
 - **The lamp toggle is bigger than it looks.** Daytime also changes the window: day sky instead of the moon, sunlight instead of moonlight, shadows re-tuned. That's why it's planned late.
@@ -66,7 +66,7 @@ Today each station is wired by hand in `Studio.tsx` (view state, panel, nav butt
 
 | Phase | Scope | Needs from Selene |
 |---|---|---|
-| **0** | ✅ Notepad → credits: click zooms to the notepad, panel lists credits. Footer removed; HTML "Credits" button opens the same panel. | — |
+| **0** | ✅ Receipt → credits: click zooms to the receipt, panel lists credits. Footer removed; HTML "Credits" button opens the same panel. | — |
 | **1** | Station registry, URL hashes, nav bar with Contact. Move "Off the clock" and "Say hi" off the pinboard. | Contact links |
 | **2** | UX fixes: heading readability, camera angle, mobile composition. | Review screenshots |
 | **3** | Monitor → selected work: project list plus case-study pages (semantic HTML, linkable). | 2–3 projects with real copy |
@@ -81,7 +81,7 @@ Today each station is wired by hand in `Studio.tsx` (view state, panel, nav butt
 
 ## 7. Constraints
 
-- Every new model needs a `credit` in `lib/assets.ts` (feeds the notepad credits). CC BY-NC is rejected (`asset-criteria.md`).
+- Every new model needs a `credit` in `lib/assets.ts` (feeds the receipt credits). CC BY-NC is rejected (`asset-criteria.md`).
 - Triangle budget about 10k per prop; simplify offline (`gltf-transform weld` + `simplify`).
 - `frameloop="demand"`: every animation or hover change calls `invalidate()`.
 - Deploy only when asked. GitHub auto-deploy isn't connected yet.

@@ -1,16 +1,19 @@
 'use client';
 
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useMemo, useRef, useState } from 'react';
 import { RoundedBox, useCursor } from '@react-three/drei';
-import { useThree, type ThreeEvent } from '@react-three/fiber';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Quaternion, Vector3 } from 'three';
 import { ASSETS } from '@/lib/assets';
+import { cubicBezier } from '@/lib/easing';
 import type { Selection } from '@/lib/content';
 import { DESK_TOP, LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
 import type { Vec3 } from '@/lib/views';
 import { Asset } from './Asset';
 import { DeskProps } from './DeskProps';
+import { Coffee } from './Coffee';
+import { Receipt } from './Receipt';
 import { Room } from './Room';
 import { WallDecor } from './WallDecor';
 
@@ -24,13 +27,13 @@ import { WallDecor } from './WallDecor';
 interface BlockoutProps {
   materials: Materials;
   onSelectMonitor: () => void;
-  onSelectNotepad: () => void;
+  onSelectReceipt: () => void;
   reducedMotion: boolean;
   selection: Selection | null;
   onSelectItem: (item: Selection) => void;
 }
 
-export function Blockout({ materials, onSelectMonitor, onSelectNotepad, reducedMotion, selection, onSelectItem }: BlockoutProps) {
+export function Blockout({ materials, onSelectMonitor, onSelectReceipt, reducedMotion, selection, onSelectItem }: BlockoutProps) {
   return (
     <group>
       <Room m={materials} reducedMotion={reducedMotion} />
@@ -52,11 +55,15 @@ export function Blockout({ materials, onSelectMonitor, onSelectNotepad, reducedM
       </Suspense>
       <Suspense fallback={<BlockoutMug m={materials} />}>
         <Asset spec={ASSETS.coffeeMug} position={LAYOUT.mug.position} materials={materials} />
+        <Coffee m={materials} reducedMotion={reducedMotion} />
       </Suspense>
       <Lamp m={materials} />
       <FloorLamp m={materials} />
       <DeskProps m={materials} />
-      <Notepad m={materials} onSelect={onSelectNotepad} />
+      <Suspense fallback={null}>
+        <Asset spec={ASSETS.notepad} {...LAYOUT.notepad} materials={materials} />
+      </Suspense>
+      <Receipt m={materials} onSelect={onSelectReceipt} />
       <Suspense fallback={null}>
         <Asset spec={ASSETS.floorCushionCream} {...LAYOUT.floorCushions[0]} materials={materials} />
         <Asset spec={ASSETS.floorCushionMauve} {...LAYOUT.floorCushions[1]} materials={materials} />
@@ -127,16 +134,33 @@ function BlockoutDesk({ m }: PartProps) {
 
 const CLICK_DRAG_TOLERANCE_PX = 4;
 
+/** Screen glow: idle vs hovered emissive intensity, and the fade between them. */
+const SCREEN_GLOW = { idle: 0.4, hover: 0.9, duration: 0.45 };
+/** Fast start, long soft settle — like a backlight warming up. */
+const screenEase = cubicBezier(0.22, 1, 0.36, 1);
+
 function Monitor({ m, onSelect }: PartProps & { onSelect: () => void }) {
   const [hovered, setHovered] = useState(false);
   const invalidate = useThree((s) => s.invalidate);
   useCursor(hovered);
 
-  const setHover = (value: boolean) => (e: ThreeEvent<PointerEvent>) => {
+  // Tween state: from → to over SCREEN_GLOW.duration. Starting from the current
+  // value keeps it smooth when the pointer leaves mid-fade.
+  const fade = useRef({ screen: m.screen, from: SCREEN_GLOW.idle, to: SCREEN_GLOW.idle, t: 1 });
+
+  // Shared material, single screen: tweak imperatively. Frames are requested only while fading (frameloop="demand").
+  useFrame((_, delta) => {
+    const f = fade.current;
+    if (f.t >= 1) return;
+    f.t = Math.min(1, f.t + delta / SCREEN_GLOW.duration);
+    f.screen.emissiveIntensity = f.from + (f.to - f.from) * screenEase(f.t);
+    invalidate();
+  });
+
+  const setHover = (e: ThreeEvent<PointerEvent>, value: boolean) => {
     e.stopPropagation();
     setHovered(value);
-    // Shared material, single screen: tweak imperatively, then request a frame (frameloop="demand").
-    m.screen.emissiveIntensity = value ? 0.9 : 0.4;
+    fade.current = { screen: m.screen, from: m.screen.emissiveIntensity, to: value ? SCREEN_GLOW.hover : SCREEN_GLOW.idle, t: 0 };
     invalidate();
   };
 
@@ -147,46 +171,9 @@ function Monitor({ m, onSelect }: PartProps & { onSelect: () => void }) {
   };
 
   return (
-    <group onClick={handleClick} onPointerOver={setHover(true)} onPointerOut={setHover(false)}>
+    <group onClick={handleClick} onPointerOver={(e) => setHover(e, true)} onPointerOut={(e) => setHover(e, false)}>
       <Suspense fallback={<BlockoutMonitor m={m} />}>
         <Asset spec={ASSETS.computerMonitor} {...LAYOUT.monitor} materials={m} />
-      </Suspense>
-    </group>
-  );
-}
-
-/* ------------------------------------------------------------- notepad -- */
-
-/** How far the notepad lifts off the desk on hover (m). */
-const NOTEPAD_HOVER_LIFT = 0.012;
-
-/** The notepad opens the asset credits. Hover lifts it slightly to show it's clickable. */
-function Notepad({ m, onSelect }: PartProps & { onSelect: () => void }) {
-  const [hovered, setHovered] = useState(false);
-  const invalidate = useThree((s) => s.invalidate);
-  useCursor(hovered);
-
-  const setHover = (value: boolean) => (e: ThreeEvent<PointerEvent>) => {
-    e.stopPropagation();
-    setHovered(value);
-    invalidate();
-  };
-
-  const handleClick = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation();
-    if (e.delta > CLICK_DRAG_TOLERANCE_PX) return; // a drag, not a click
-    onSelect();
-  };
-
-  return (
-    <group
-      position={[0, hovered ? NOTEPAD_HOVER_LIFT : 0, 0]}
-      onClick={handleClick}
-      onPointerOver={setHover(true)}
-      onPointerOut={setHover(false)}
-    >
-      <Suspense fallback={null}>
-        <Asset spec={ASSETS.notepad} {...LAYOUT.notepad} materials={m} />
       </Suspense>
     </group>
   );

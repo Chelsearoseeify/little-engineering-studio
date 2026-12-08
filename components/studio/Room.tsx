@@ -6,6 +6,7 @@ import { Path, Shape } from 'three';
 import { LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
 import { Curtains } from './Curtains';
+import { Parquet } from './Parquet';
 
 /**
  * Floor, walls and the arched window.
@@ -37,6 +38,7 @@ export function Room({ m, reducedMotion }: { m: Materials; reducedMotion: boolea
         material={m.floor}
         receiveShadow
       />
+      <Parquet m={m} />
 
       <RoundedBox
         args={[floorWidth + t, wallHeight, t]}
@@ -240,9 +242,15 @@ const hash = (n: number) => {
  * What you see through the window: a night-sky backdrop just outside the left
  * wall, a moon and a few stars. Later: layered parallax city images.
  */
-/** Moon in the upper-left part of the arch, as seen from the overview camera. */
+/**
+ * Moon in the upper-left part of the arch, as seen from the overview camera.
+ * A sphere, not a flat disk, so it stays round from every camera angle.
+ * Its center sits one radius (plus a margin) in front of the sky backdrop, so
+ * the backdrop never clips it; it stays inside the window opening.
+ */
+const MOON_RADIUS = 0.13;
 export const MOON = {
-  x: SKY.x + 0.03,
+  x: SKY.x + MOON_RADIUS + 0.01,
   y: LAYOUT.window.sill + LAYOUT.window.straight + LAYOUT.window.width * 0.24,
   z: LAYOUT.window.centerZ - LAYOUT.window.width * 0.24,
 };
@@ -267,8 +275,8 @@ function NightView({ m }: { m: Materials }) {
         <planeGeometry args={[zMax - zMin, yMax - yMin]} />
       </mesh>
       {/* Moon placed relative to the window, so it follows when the window moves or resizes */}
-      <mesh position={[MOON.x, MOON.y, MOON.z]} rotation={[0, Math.PI / 2, 0]} material={m.moon}>
-        <circleGeometry args={[0.13, 32]} />
+      <mesh position={[MOON.x, MOON.y, MOON.z]} material={m.moon}>
+        <sphereGeometry args={[MOON_RADIUS, 32, 24]} />
       </mesh>
       <points>
         <bufferGeometry>

@@ -32,7 +32,7 @@ export function Studio({ children }: StudioProps) {
   const previousView = useRef<ViewId>(view);
 
   const openWork = useCallback(() => setView('monitor'), []);
-  const openCredits = useCallback(() => setView('notepad'), []);
+  const openCredits = useCallback(() => setView('receipt'), []);
   const openItem = useCallback((item: Selection) => {
     setSelection(item);
     setView(item.kind === 'note' ? 'pinboard' : 'bookshelf');
@@ -64,7 +64,7 @@ export function Studio({ children }: StudioProps) {
           view={view}
           reducedMotion={reducedMotion}
           onSelectMonitor={openWork}
-          onSelectNotepad={openCredits}
+          onSelectReceipt={openCredits}
           selection={view === 'pinboard' || view === 'bookshelf' ? selection : null}
           onSelectItem={openItem}
         />
@@ -110,7 +110,7 @@ export function Studio({ children }: StudioProps) {
             className={styles.buttonGhost}
             onClick={openCredits}
             aria-controls={CREDITS_PANEL_ID}
-            aria-expanded={view === 'notepad'}
+            aria-expanded={view === 'receipt'}
           >
             Credits
           </button>
@@ -121,7 +121,7 @@ export function Studio({ children }: StudioProps) {
       </div>
 
       {view === 'monitor' && <ProjectPanel onClose={backToStudio} />}
-      {view === 'notepad' && <CreditsPanel onClose={backToStudio} />}
+      {view === 'receipt' && <CreditsPanel onClose={backToStudio} />}
       {view === 'pinboard' && (
         <DetailPanel
           eyebrow="Pinboard"

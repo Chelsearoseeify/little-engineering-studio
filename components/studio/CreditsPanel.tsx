@@ -10,7 +10,7 @@ interface CreditsPanelProps {
   onClose: () => void;
 }
 
-/** HTML side of the notepad on the desk: the 3D model credits. */
+/** HTML side of the receipt on the desk: the 3D model credits. */
 export function CreditsPanel({ onClose }: CreditsPanelProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -21,7 +21,7 @@ export function CreditsPanel({ onClose }: CreditsPanelProps) {
 
   return (
     <section id={CREDITS_PANEL_ID} className={styles.panel} aria-labelledby="credits-heading">
-      <p className={styles.eyebrow}>Notepad</p>
+      <p className={styles.eyebrow}>Receipt</p>
       <h2 id="credits-heading" ref={headingRef} tabIndex={-1} className={styles.panelTitle}>
         Made with
       </h2>

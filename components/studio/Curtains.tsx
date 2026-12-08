@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useControls } from 'leva';
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, MeshStandardMaterial, Vector2 } from 'three';
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, MeshStandardMaterial, Vector2, Vector4 } from 'three';
 import { LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
 import { palette, sceneTones } from '@/lib/palette';
@@ -23,7 +23,7 @@ import { MOON } from './Room';
  * 4. Moonlight through the cloth: a faint glow where it covers the glass,
  *    brightest in front of the moon.
  * 5. A sway when the pointer brushes the curtain, strongest near the pointer,
- *    settling after a few seconds. Frames render only while it moves
+ *    fading in and settling over a few seconds. Frames render only while it moves
  *    (frameloop="demand"); off with prefers-reduced-motion.
  * The panels cast shadows (opaque in the shadow map), so the moon's direct
  * light only enters through the gap between them: a slit of light on the
@@ -48,8 +48,20 @@ const TOP_BAND = 0.05;
 const ROD_RADIUS = 0.012;
 const RING_SPACING = 0.12;
 /** Sway: how long it takes to settle (s) and how hard a brush pushes. */
-const SWAY_SETTLE = 1.4;
-const SWAY_PUSH = 0.6;
+const SWAY = {
+  /** Seconds for the sway to fade in after a brush (no sudden start). */
+  fadeIn: 0.7,
+  /** Seconds for a brush's energy to die out (how long it keeps waving). */
+  settle: 2.6,
+  /** Energy added when the pointer enters the curtain, and per pointer move over it. */
+  push: 0.7,
+  pushPerMove: 0.05,
+  /** Seconds for the wave's center to glide to a new pointer spot (no jumps). */
+  follow: 0.5,
+  /** Wave size at the hem (m): billow into the room, sideways drift. */
+  billow: 0.22,
+  drift: 0.1,
+};
 
 interface PanelSpec {
   outer: number;
@@ -161,6 +173,7 @@ interface ClothUniforms {
   uBand: { value: number };
   uGlowColor: { value: Color };
   uGlowStrength: { value: number };
+  uKeepOut: { value: Vector4[] };
 }
 
 /** The look values tweakable live in the ?debug panel (defaults in CLOTH). */
@@ -193,9 +206,15 @@ function createCloth(): Cloth {
     uBand: { value: CLOTH.bandOpacity },
     uGlowColor: { value: new Color(CLOTH.glowColor) },
     uGlowStrength: { value: CLOTH.glowStrength },
+    uKeepOut: { value: keepOutZones() },
   };
   const material = createClothMaterial(uniforms);
+  // `energy` is what brushes add (decays over SWAY.settle); `amp` is what's shown,
+  // easing toward it over SWAY.fadeIn, so the sway never starts or stops abruptly.
   let energy = 0;
+  let amp = 0;
+  let hasHit = false;
+  const hitTarget = new Vector2();
   return {
     material,
     setLook(look) {
@@ -206,24 +225,39 @@ function createCloth(): Cloth {
       uniforms.uGlowStrength.value = look.glowStrength;
     },
     push(z, y, amount) {
-      uniforms.uHit.value.set(z, y);
+      hitTarget.set(z, y);
+      // First brush from rest: start the wave right there, nothing to glide from.
+      if (!hasHit || amp < 0.01) uniforms.uHit.value.copy(hitTarget);
+      hasHit = true;
       energy = Math.min(1, energy + amount);
     },
     step(delta) {
-      if (energy <= 0.002) {
+      if (energy < 0.002 && amp < 0.002) {
         const wasMoving = uniforms.uSway.value !== 0;
-        energy = 0;
+        energy = amp = 0;
         uniforms.uSway.value = 0;
         return wasMoving; // one last frame to settle at rest
       }
       const dt = Math.min(delta, 0.05);
-      energy *= Math.exp(-dt / SWAY_SETTLE);
+      energy *= Math.exp(-dt / SWAY.settle);
+      amp += (energy - amp) * (1 - Math.exp(-dt / SWAY.fadeIn));
+      uniforms.uHit.value.lerp(hitTarget, 1 - Math.exp(-dt / SWAY.follow));
       uniforms.uTime.value += dt;
-      uniforms.uSway.value = energy;
+      uniforms.uSway.value = amp;
       return true;
     },
   };
 }
+
+/**
+ * Fake collision: things the swaying cloth must not pass through, as
+ * (centerX, centerZ, radius, height). Only the floor cushions for now.
+ */
+function keepOutZones(): Vector4[] {
+  const { radius, height } = LAYOUT.floorCushionBounds;
+  return LAYOUT.floorCushions.map(({ position: [x, , z] }) => new Vector4(x, z, radius, height));
+}
+const KEEP_OUT_COUNT = LAYOUT.floorCushions.length;
 
 /** MeshStandardMaterial (so the room lights still shade it) plus the fabric tweaks above. */
 function createClothMaterial(uniforms: ClothUniforms): MeshStandardMaterial {
@@ -247,6 +281,7 @@ function createClothMaterial(uniforms: ClothUniforms): MeshStandardMaterial {
         uniform float uTime;
         uniform float uSway;
         uniform vec2 uHit;
+        uniform vec4 uKeepOut[${KEEP_OUT_COUNT}];
         varying float vBand;
         varying float vGlow;`,
       )
@@ -255,13 +290,26 @@ function createClothMaterial(uniforms: ClothUniforms): MeshStandardMaterial {
         `#include <begin_vertex>
         vBand = aBand;
         vGlow = aGlow;
-        // Sway: grows toward the hem, strongest near where the pointer brushed.
+        // Sway: grows toward the hem, strongest around where the pointer brushed.
         vec2 fromHit = position.zy - uHit;
-        float near = 0.35 + 0.65 * exp(-dot(fromHit, fromHit) / 0.3);
-        float w = uSway * pow(aHang, 1.3) * near;
-        // Into the room only (never through the wall or sill).
-        transformed.x += (0.5 + 0.5 * sin(uTime * 2.4 + position.z * 4.0 + position.y * 1.3)) * 0.05 * w;
-        transformed.z += sin(uTime * 1.7 + position.y * 2.1) * 0.025 * w;`,
+        float near = 0.45 + 0.55 * exp(-dot(fromHit, fromHit) / 0.8);
+        float w = uSway * pow(aHang, 1.2) * near;
+        // Billow: a slow wave travelling across the panel, into the room only
+        // (never through the wall or sill), plus a gentle sideways drift.
+        float wave = sin(uTime * 1.6 - position.z * 2.6 + position.y * 0.9);
+        float ripple = sin(uTime * 2.7 - position.z * 6.0 + position.y * 2.0) * 0.25;
+        transformed.x += (0.5 + 0.5 * wave + ripple * 0.5) * ${SWAY.billow.toFixed(3)} * w;
+        transformed.z += sin(uTime * 1.1 + position.y * 1.4) * ${SWAY.drift.toFixed(3)} * w;
+        // Keep-out zones (floor cushions): near the floor, the cloth stops at the
+        // cushion's back edge instead of passing through it. Soft at the zone edges.
+        for (int i = 0; i < ${KEEP_OUT_COUNT}; i++) {
+          vec4 k = uKeepOut[i];
+          float dz = abs(transformed.z - k.y);
+          float inZ = 1.0 - smoothstep(k.z - 0.08, k.z, dz);
+          float inY = 1.0 - smoothstep(k.w, k.w + 0.1, transformed.y);
+          float backX = k.x - sqrt(max(k.z * k.z - dz * dz, 0.0)) - 0.03;
+          transformed.x = mix(transformed.x, min(transformed.x, backX), inZ * inY);
+        }`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -328,8 +376,8 @@ export function Curtains({ m, reducedMotion }: { m: Materials; reducedMotion: bo
     cloth.push(e.point.z, e.point.y, amount);
     invalidate();
   };
-  const enter = pushAt(SWAY_PUSH);
-  const brush = pushAt(SWAY_PUSH * 0.15);
+  const enter = pushAt(SWAY.push);
+  const brush = pushAt(SWAY.pushPerMove);
 
   // Rings along the top edge of each panel.
   const rings = useMemo(
