@@ -1,4 +1,4 @@
-import type { Vec3 } from '../views';
+import type { Vec3 } from '../math';
 import { onFloor } from './surfaces';
 
 /** Furniture standing on the floor. */

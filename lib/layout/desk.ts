@@ -1,4 +1,4 @@
-import type { Vec3 } from '../views';
+import type { Vec3 } from '../math';
 import { DESK_TOP, onDesk, onFloor, onMat } from './surfaces';
 
 const COASTER_THICKNESS = 0.006;

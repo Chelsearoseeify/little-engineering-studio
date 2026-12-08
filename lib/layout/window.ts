@@ -1,4 +1,4 @@
-import type { Vec3 } from '../views';
+import type { Vec3 } from '../math';
 import { WINDOW_SILL } from './surfaces';
 
 /**

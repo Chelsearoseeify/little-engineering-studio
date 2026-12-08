@@ -1,60 +1,9 @@
-import { DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial } from 'three';
-import { palette, sceneTones } from './palette';
+import { DoubleSide, type MeshStandardMaterial } from 'three';
+import { palette, sceneTones } from '../colors';
+import { clear, glow, matte } from './factories';
+import type { Materials } from './roles';
 
-/**
- * Materials are assigned by *role*, not per object. Every blockout primitive —
- * and later every imported GLB mesh — maps to one of these roles. Sharing one
- * small set of matte materials is the main lever for visual coherence.
- */
-export type MaterialRole =
-  | 'wood'
-  | 'woodDark'
-  | 'fabric'
-  | 'cushion'
-  | 'wall'
-  | 'floor'
-  | 'ceramic'
-  | 'leaf'
-  | 'soil'
-  | 'plastic'
-  | 'whitePlastic'
-  | 'device'
-  | 'lampShade'
-  | 'rug'
-  | 'carpet'
-  | 'carpetBorder'
-  | 'cork'
-  | 'paper'
-  | 'fairyBulb'
-  | 'blanket'
-  | 'deskMat'
-  | 'coffee'
-  | 'terracotta'
-  | 'penCup'
-  | 'creamCeramic'
-  | 'rosePlastic'
-  | 'glass'
-  | 'water'
-  | 'screen'
-  | 'bulb'
-  | 'moon'
-  | 'nightSky';
-
-export type Materials = Record<MaterialRole, MeshStandardMaterial>;
-
-const matte = (color: string, roughness = 0.85) =>
-  new MeshStandardMaterial({ color, roughness, metalness: 0 });
-
-/**
- * Cheap see-through glass: plain alpha blending (no transmission pass) with
- * a clearcoat so the lamp leaves a sharp highlight. depthWrite off so what's
- * inside (water) still draws.
- */
-const clear = (color: string, opacity: number) =>
-  new MeshPhysicalMaterial({ color, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity, depthWrite: false });
-
-const glow = (color: string, emissive: string, emissiveIntensity: number) =>
-  new MeshStandardMaterial({ color, emissive, emissiveIntensity, roughness: 0.6, metalness: 0 });
+export type { MaterialRole, Materials } from './roles';
 
 export function createMaterials(): Materials {
   const lampShade = matte(palette.lavender, 0.75);

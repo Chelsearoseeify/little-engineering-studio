@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { CameraControls, CameraControlsImpl } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { NARROW_ASPECT, resolvePose, type ViewId } from '@/lib/views';
+import { NARROW_ASPECT, resolvePose, type ViewId } from '@/lib/camera';
 
 const { ACTION } = CameraControlsImpl;
 

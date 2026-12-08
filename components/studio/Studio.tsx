@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { PINBOARD_NOTES, SHELF_BOOKS, type Selection } from '@/lib/content';
-import type { ViewId } from '@/lib/views';
+import type { ViewId } from '@/lib/camera';
 import { CREDITS_PANEL_ID, CreditsPanel } from './CreditsPanel';
 import { DETAIL_PANEL_ID, DetailPanel } from './DetailPanel';
 import { PROJECT_PANEL_ID, ProjectPanel } from './ProjectPanel';

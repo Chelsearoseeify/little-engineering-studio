@@ -1,4 +1,4 @@
-import type { Vec3 } from '../views';
+import type { Vec3 } from '../math';
 
 /**
  * Shared heights and placement helpers: where things rest.

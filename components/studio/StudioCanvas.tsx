@@ -7,7 +7,7 @@ import { Leva, folder, useControls } from 'leva';
 import { AgXToneMapping, ACESFilmicToneMapping, NeutralToneMapping, type ToneMapping } from 'three';
 import { createClayMaterial, createMaterials, disposeMaterials, type Materials } from '@/lib/materials';
 import type { Selection } from '@/lib/content';
-import { views, type ViewId } from '@/lib/views';
+import { views, type ViewId } from '@/lib/camera';
 import { Blockout } from './Blockout';
 import { CameraRig } from './CameraRig';
 import { Lighting } from './Lighting';

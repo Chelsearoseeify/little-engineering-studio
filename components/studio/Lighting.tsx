@@ -3,9 +3,9 @@
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { folder, useControls } from 'leva';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
-import { palette, sceneTones } from '@/lib/palette';
+import { palette, sceneTones } from '@/lib/colors';
 import { LAYOUT } from '@/lib/layout';
-import type { Vec3 } from '@/lib/views';
+import type { Vec3 } from '@/lib/math';
 import { stringLightSpanCenters } from './WallDecor';
 
 /**

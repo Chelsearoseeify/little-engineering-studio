@@ -1,4 +1,4 @@
-import type { Vec3 } from '../views';
+import type { Vec3 } from '../math';
 
 /** Back-wall decor (wall face at z = room.back). x/y are the center on the wall, sizes in meters. */
 export const wall = {

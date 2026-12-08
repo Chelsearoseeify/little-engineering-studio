@@ -17,7 +17,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { AssetSpec } from '@/lib/assets';
 import type { MaterialRole, Materials } from '@/lib/materials';
-import type { Vec3 } from '@/lib/views';
+import type { Vec3 } from '@/lib/math';
 
 interface AssetProps {
   spec: AssetSpec;

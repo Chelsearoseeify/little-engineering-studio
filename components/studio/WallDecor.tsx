@@ -7,7 +7,7 @@ import { CatmullRomCurve3, type InstancedMesh, Object3D, Vector3 } from 'three';
 import type { Selection } from '@/lib/content';
 import { LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
-import type { Vec3 } from '@/lib/views';
+import type { Vec3 } from '@/lib/math';
 
 /**
  * Back-wall decor above the desk, built from primitives: string lights,
@@ -16,7 +16,7 @@ import type { Vec3 } from '@/lib/views';
  *
  * Notes and books are clickable: hover lifts a note / slides a book out,
  * click opens it (camera moves to the pinboard / bookshelf view, HTML panel
- * shows its content — see lib/content.ts). The open item stays lifted.
+ * shows its content — see lib/content). The open item stays lifted.
  */
 interface WallDecorProps {
   m: Materials;
@@ -260,7 +260,7 @@ interface BookGroupProps {
   onSelectItem: ItemProps['onSelectItem'];
 }
 
-/** Book indices (lib/content.ts SHELF_BOOKS): the upright row first, then the stack. */
+/** Book indices (lib/content SHELF_BOOKS): the upright row first, then the stack. */
 function BookRow({ m, position, selectedBook, onSelectItem }: BookGroupProps) {
   return (
     <group position={position}>

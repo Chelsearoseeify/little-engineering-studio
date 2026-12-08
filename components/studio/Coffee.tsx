@@ -6,7 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Color, type ShaderMaterial } from 'three';
 import { LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
-import { palette } from '@/lib/palette';
+import { palette } from '@/lib/colors';
 
 /**
  * Coffee in the mug (ASSETS.coffeeMug, 9.5 cm tall, ≈ 8.7 cm across) and a

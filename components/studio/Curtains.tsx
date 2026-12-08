@@ -6,8 +6,8 @@ import { useControls } from 'leva';
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, MeshStandardMaterial, Vector2, Vector4 } from 'three';
 import { LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
-import { palette, sceneTones } from '@/lib/palette';
-import { views } from '@/lib/views';
+import { palette, sceneTones } from '@/lib/colors';
+import { views } from '@/lib/camera';
 import { MOON } from './Room';
 
 /*
