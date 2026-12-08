@@ -30,10 +30,11 @@ export const views = {
     narrow: { position: [-0.1, 2.85, 2.1], target: [-0.1, 1.3, -2.2] },
   },
   bookshelf: {
-    // Straight at the shelves (LAYOUT.wall.shelves), offset like the pinboard view.
-    position: [1.1, 1.88, 0.4],
-    target: [1.1, 1.76, -2.2],
-    narrow: { position: [0.78, 2.9, 1.9], target: [0.78, 1.38, -2.2] },
+    // Straight at the shelves (LAYOUT.wall.shelves), offset like the pinboard view;
+    // far enough back for the 1.1 m boards to fit left of the panel.
+    position: [1.47, 1.88, 1.35],
+    target: [1.47, 1.72, -2.2],
+    narrow: { position: [0.98, 2.9, 3.4], target: [0.98, 0.95, -2.2] },
   },
   receipt: {
     // Looking down at the receipt on the desk (LAYOUT.desk.receipt), close enough to

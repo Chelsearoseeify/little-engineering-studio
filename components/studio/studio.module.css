@@ -592,6 +592,21 @@
   }
 }
 
+/* ----------------------------------------------------------- book label -- */
+
+/* Name of the hovered book on the shelf (Shelves.tsx), drawn over the canvas. */
+.bookLabel {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(26 16 31 / 0.85);
+  color: var(--color-warm-cream);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.5);
+}
+
 /* ---------------------------------------------------------------- utils -- */
 
 .stats {

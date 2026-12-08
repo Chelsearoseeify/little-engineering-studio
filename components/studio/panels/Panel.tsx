@@ -7,7 +7,7 @@ import styles from '../studio.module.css';
 interface PanelProps {
   eyebrow: string;
   title: string;
-  /** Wider variant for structured content (Work, Journey). */
+  /** Wider variant for structured content (Work, Journey, Skills). */
   wide?: boolean;
   onClose: () => void;
   /** Between the title and the scrolling body, e.g. tabs. */
