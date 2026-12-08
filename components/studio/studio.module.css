@@ -18,7 +18,7 @@
 .canvas {
   width: 100%;
   height: 100%;
-  touch-action: pan-y; /* page keeps scrolling on touch devices */
+  touch-action: none; /* one screen, nothing to scroll: drag peeks, pinch zooms (CameraRig) */
 }
 
 .fallback {
@@ -27,6 +27,73 @@
   text-align: center;
   color: var(--color-warm-cream);
   opacity: 0.8;
+}
+
+/* ------------------------------------------------------------------ nav -- */
+
+/* Persistent top bar for secondary destinations; the intro keeps one primary CTA. */
+.navBar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem clamp(1.25rem, 5vw, 5rem);
+  pointer-events: none; /* the empty middle of the bar stays clickable on the canvas */
+}
+
+.navBar > * {
+  pointer-events: auto;
+}
+
+.navBrand {
+  padding: 0.25rem 0;
+  border: none;
+  background: none;
+  color: var(--color-warm-cream);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-style: italic;
+  text-shadow: 0 1px 12px rgb(57 38 63 / 0.8); /* stays legible over the string lights in close-up views */
+  cursor: pointer;
+}
+
+.navList {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid rgb(243 223 207 / 0.12);
+  border-radius: 999px;
+  background: rgb(57 38 63 / 0.55);
+  backdrop-filter: blur(12px);
+}
+
+.navLink {
+  padding: 0.45rem 0.9rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-warm-cream);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: background-color 200ms ease, opacity 200ms ease;
+}
+
+.navLink:hover {
+  opacity: 1;
+  background: rgb(243 223 207 / 0.1);
+}
+
+.navLink[aria-current='page'] {
+  opacity: 1;
+  background: rgb(185 154 232 / 0.25);
+  color: var(--color-warm-cream);
 }
 
 /* ---------------------------------------------------------------- intro -- */
@@ -246,6 +313,22 @@
   opacity: 0.6;
 }
 
+@media (max-width: 520px) {
+  /* Four links need the full width; the panels' close buttons and Esc lead home. */
+  .navBrand {
+    display: none;
+  }
+
+  .navBar {
+    justify-content: center;
+    padding-inline: 0.75rem;
+  }
+
+  .navLink {
+    padding-inline: 0.7rem;
+  }
+}
+
 @media (max-width: 720px) {
   .creditList {
     max-height: 9.5rem;
@@ -296,7 +379,8 @@
 @media (prefers-reduced-motion: reduce) {
   .intro,
   .buttonPrimary,
-  .buttonGhost {
+  .buttonGhost,
+  .navLink {
     transition: none;
   }
 

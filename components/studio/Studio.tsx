@@ -4,9 +4,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic';
 import { PINBOARD_NOTES, SHELF_BOOKS, type Selection } from '@/lib/content';
 import type { ViewId } from '@/lib/camera';
-import { CREDITS_PANEL_ID, CreditsPanel } from './panels/CreditsPanel';
-import { DETAIL_PANEL_ID, DetailPanel } from './panels/DetailPanel';
+import { CreditsPanel } from './panels/CreditsPanel';
+import { DetailPanel } from './panels/DetailPanel';
 import { PROJECT_PANEL_ID, ProjectPanel } from './panels/ProjectPanel';
+import { StudioNav, type NavDestination } from './StudioNav';
 import { useReducedMotion } from './useReducedMotion';
 import styles from './studio.module.css';
 
@@ -21,7 +22,7 @@ interface StudioProps {
 /**
  * Owns the shared state — the current view, plus which note/book is open —
  * and wires the ways to change it: clicking the 3D monitor, notes and books,
- * the HTML buttons, and Esc.
+ * the top nav, the intro CTA, and Esc.
  * The 3D scene is an enhancement; every action has an HTML equivalent.
  */
 export function Studio({ children }: StudioProps) {
@@ -30,19 +31,47 @@ export function Studio({ children }: StudioProps) {
   const reducedMotion = useReducedMotion();
   const workButtonRef = useRef<HTMLButtonElement>(null);
   const previousView = useRef<ViewId>(view);
+  /** Whatever had focus when we left the overview (CTA or nav button), to restore on return. */
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
-  const openWork = useCallback(() => setView('monitor'), []);
-  const openCredits = useCallback(() => setView('receipt'), []);
-  const openItem = useCallback((item: Selection) => {
-    setSelection(item);
-    setView(item.kind === 'note' ? 'pinboard' : 'bookshelf');
+  // Leaving the overview: remember what had focus (CTA or nav button) so it can be
+  // restored on return. Captured here, before panels move focus to their heading.
+  const go = useCallback((next: ViewId) => {
+    if (previousView.current === 'overview') {
+      const active = document.activeElement;
+      returnFocusRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    }
+    setView(next);
   }, []);
+
+  const openWork = useCallback(() => go('monitor'), [go]);
+  const openCredits = useCallback(() => go('receipt'), [go]);
+  const openItem = useCallback(
+    (item: Selection) => {
+      setSelection(item);
+      go(item.kind === 'note' ? 'pinboard' : 'bookshelf');
+    },
+    [go],
+  );
   const backToStudio = useCallback(() => setView('overview'), []);
+
+  const navigate = useCallback(
+    (target: NavDestination) => {
+      if (target === view) return;
+      if (target === 'pinboard') openItem({ kind: 'note', index: 0 });
+      else if (target === 'bookshelf') openItem({ kind: 'book', index: 0 });
+      else go(target);
+    },
+    [view, go, openItem],
+  );
 
   // Return focus to the trigger when coming back to the overview. Done after
   // render: until then the intro is still `inert` and can't receive focus.
   useEffect(() => {
-    if (view === 'overview' && previousView.current !== 'overview') workButtonRef.current?.focus();
+    if (view === 'overview' && previousView.current !== 'overview') {
+      const target = returnFocusRef.current;
+      (target?.isConnected ? target : workButtonRef.current)?.focus();
+    }
     previousView.current = view;
   }, [view]);
 
@@ -70,12 +99,14 @@ export function Studio({ children }: StudioProps) {
         />
       </div>
 
+      <StudioNav view={view} onNavigate={navigate} onHome={backToStudio} />
+
       <div className={styles.intro} inert={!isOverview}>
         {children}
-        <nav className={styles.explore} aria-label="Explore the studio">
+        <div className={styles.explore}>
           <p className={styles.srOnly}>
             An illustrated 3D studio: a desk with a monitor, a pinboard and a bookshelf above it, by a window at night.
-            Use these buttons to explore it.
+            Use the main navigation to explore it.
           </p>
           <button
             ref={workButtonRef}
@@ -87,37 +118,7 @@ export function Studio({ children }: StudioProps) {
           >
             Explore my work <span aria-hidden="true">→</span>
           </button>
-          <button
-            type="button"
-            className={styles.buttonGhost}
-            onClick={() => openItem({ kind: 'note', index: 0 })}
-            aria-controls={DETAIL_PANEL_ID}
-            aria-expanded={view === 'pinboard'}
-          >
-            Pinboard
-          </button>
-          <button
-            type="button"
-            className={styles.buttonGhost}
-            onClick={() => openItem({ kind: 'book', index: 0 })}
-            aria-controls={DETAIL_PANEL_ID}
-            aria-expanded={view === 'bookshelf'}
-          >
-            Bookshelf
-          </button>
-          <button
-            type="button"
-            className={styles.buttonGhost}
-            onClick={openCredits}
-            aria-controls={CREDITS_PANEL_ID}
-            aria-expanded={view === 'receipt'}
-          >
-            Credits
-          </button>
-          <p className={styles.hint} aria-hidden="true">
-            …or click things in the room
-          </p>
-        </nav>
+        </div>
       </div>
 
       {view === 'monitor' && <ProjectPanel onClose={backToStudio} />}
