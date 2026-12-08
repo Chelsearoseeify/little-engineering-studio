@@ -12,4 +12,5 @@ export {
 } from './work';
 export { JOURNEY, JOURNEY_CATEGORY_LABELS, type JourneyCategory, type JourneyEntry } from './journey';
 export { SKILL_CATEGORIES, type SkillCategory } from './skills';
+export { MUG_QUIPS } from './easterEggs';
 export type { Selection } from './selection';

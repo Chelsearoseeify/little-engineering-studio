@@ -15,6 +15,7 @@ import { Lamp } from './desk/Lamp';
 import { Laptop } from './desk/Laptop';
 import { Monitor } from './desk/Monitor';
 import { BlockoutMug } from './desk/Mug';
+import { TalkingMug } from './desk/TalkingMug';
 import { Receipt } from './desk/Receipt';
 import { Chair } from './floor/Chair';
 import { FloorLamp } from './floor/FloorLamp';
@@ -61,8 +62,14 @@ export function Blockout({ materials, onSelectMonitor, onSelectLaptop, onSelectR
       </Suspense>
       <Cable m={materials} />
       <Suspense fallback={<BlockoutMug m={materials} />}>
-        <Asset spec={ASSETS.coffeeMug} position={LAYOUT.desk.mug.position} materials={materials} />
-        <Coffee m={materials} reducedMotion={reducedMotion} />
+        <TalkingMug>
+          {(braces) => (
+            <>
+              <Asset spec={ASSETS.coffeeMug} position={LAYOUT.desk.mug.position} materials={materials} />
+              <Coffee m={materials} reducedMotion={reducedMotion} braces={braces} />
+            </>
+          )}
+        </TalkingMug>
       </Suspense>
       <Lamp m={materials} />
       <FloorLamp m={materials} />
