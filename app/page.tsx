@@ -1,3 +1,4 @@
+import { Credits } from '@/components/Credits';
 import { Studio } from '@/components/studio/Studio';
 import styles from './page.module.css';
 
@@ -16,6 +17,7 @@ export default function Home() {
           </p>
         </header>
       </Studio>
+      <Credits />
     </main>
   );
 }

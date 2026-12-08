@@ -1,0 +1,42 @@
+.footer {
+  padding: 1.5rem clamp(1.25rem, 5vw, 5rem) 2.5rem;
+  background: var(--color-deep-plum);
+  color: var(--color-warm-cream);
+  font-size: 0.9rem;
+}
+
+.details {
+  max-width: 52rem;
+}
+
+.summary {
+  cursor: pointer;
+  width: fit-content;
+  color: var(--color-lavender);
+  font-weight: 600;
+}
+
+.note {
+  margin: 1rem 0 0.75rem;
+  max-width: 40rem;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+
+.list {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.1rem;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+.list a {
+  color: inherit;
+  text-decoration-color: rgb(185 154 232 / 0.6);
+  text-underline-offset: 0.15em;
+}
+
+.list a:hover {
+  color: var(--color-lavender);
+}
