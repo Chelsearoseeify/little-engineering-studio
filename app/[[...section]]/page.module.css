@@ -13,7 +13,7 @@
 .title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2rem, 4vw, 3.1rem);
+  font-size: clamp(1.85rem, 3.7vw, 2.85rem); /* ~8% under the original 2rem / 4vw / 3.1rem */
   line-height: 1.1;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -29,4 +29,22 @@
   line-height: 1.6;
   opacity: 0.85;
   text-shadow: 0 1px 10px rgb(57 38 63 / 0.9); /* separates it from the window bars behind */
+}
+
+/* Pinned to the bottom of the intro (one-screen page, nothing to scroll to);
+   fades out with it when a panel opens. Left edge lines up with the nav brand. */
+.footer {
+  position: absolute;
+  bottom: 1.5rem;
+  left: clamp(1.25rem, 5vw, 5rem);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  opacity: 0.6;
+}
+
+@media (max-width: 720px) {
+  .footer {
+    bottom: 1rem;
+  }
 }

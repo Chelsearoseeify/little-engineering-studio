@@ -1,4 +1,15 @@
-/** Copy shown when a pinboard note or shelf book is clicked. */
-export { SHELF_BOOKS, type ShelfBook } from './bookshelf';
-export { PINBOARD_NOTES, type PinboardNote } from './pinboard';
+/** Copy behind the studio's sections. Kept apart from the 3D, so nav, objects and URLs share it. */
+export {
+  CURRENT_WORK,
+  PROJECT_KIND_LABELS,
+  SELECTED_WORK,
+  findProject,
+  type CaseStudy,
+  type CurrentWork,
+  type CurrentWorkProject,
+  type Project,
+  type ProjectKind,
+} from './work';
+export { JOURNEY, JOURNEY_CATEGORY_LABELS, type JourneyCategory, type JourneyEntry } from './journey';
+export { SKILL_CATEGORIES, type SkillCategory } from './skills';
 export type { Selection } from './selection';

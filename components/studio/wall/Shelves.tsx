@@ -154,7 +154,7 @@ interface BookGroupProps {
   onSelectItem: ItemProps['onSelectItem'];
 }
 
-/** Book indices (lib/content SHELF_BOOKS): the upright row first, then the stack. */
+/** Book indices: the upright row first, then the stack. */
 function BookRow({ m, position, selectedBook, onSelectItem }: BookGroupProps) {
   return (
     <group position={position}>

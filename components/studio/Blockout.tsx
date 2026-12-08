@@ -32,13 +32,14 @@ import { WallDecor } from './wall/WallDecor';
 interface BlockoutProps {
   materials: Materials;
   onSelectMonitor: () => void;
+  onSelectLaptop: () => void;
   onSelectReceipt: () => void;
   reducedMotion: boolean;
   selection: Selection | null;
   onSelectItem: (item: Selection) => void;
 }
 
-export function Blockout({ materials, onSelectMonitor, onSelectReceipt, reducedMotion, selection, onSelectItem }: BlockoutProps) {
+export function Blockout({ materials, onSelectMonitor, onSelectLaptop, onSelectReceipt, reducedMotion, selection, onSelectItem }: BlockoutProps) {
   return (
     <group>
       <Room m={materials} reducedMotion={reducedMotion} />
@@ -56,7 +57,7 @@ export function Blockout({ materials, onSelectMonitor, onSelectReceipt, reducedM
         <Asset spec={ASSETS.computerKeyboard} {...LAYOUT.desk.keyboard} materials={materials} />
       </Suspense>
       <Suspense fallback={null}>
-        <Laptop m={materials} />
+        <Laptop m={materials} onSelect={onSelectLaptop} />
       </Suspense>
       <Cable m={materials} />
       <Suspense fallback={<BlockoutMug m={materials} />}>

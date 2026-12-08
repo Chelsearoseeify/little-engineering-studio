@@ -17,8 +17,9 @@ interface StudioCanvasProps {
   view: ViewId;
   reducedMotion: boolean;
   onSelectMonitor: () => void;
+  onSelectLaptop: () => void;
   onSelectReceipt: () => void;
-  /** Open note/book (highlighted in 3D), or null outside the pinboard/bookshelf views. */
+  /** Note/book to highlight in 3D, or null for none. */
   selection: Selection | null;
   onSelectItem: (item: Selection) => void;
 }
@@ -41,7 +42,7 @@ export default function StudioCanvas(props: StudioCanvasProps) {
         shadows="percentage"
         camera={{ fov: 25, near: 0.1, far: 50, position: [...views.overview.position] }}
         gl={{ antialias: true, alpha: true }}
-        fallback={<p className={styles.fallback}>Your browser can’t display the 3D studio — everything is still available below.</p>}
+        fallback={<p className={styles.fallback}>Your browser can’t display the 3D studio. Everything is still here: use the navigation above.</p>}
       >
         <Scene {...props} debug={debug} />
       </Canvas>
@@ -55,7 +56,7 @@ const TONE_MAPPINGS: Record<string, ToneMapping> = {
   ACES: ACESFilmicToneMapping,
 };
 
-function Scene({ view, reducedMotion, onSelectMonitor, onSelectReceipt, selection, onSelectItem, debug }: StudioCanvasProps & { debug: boolean }) {
+function Scene({ view, reducedMotion, onSelectMonitor, onSelectLaptop, onSelectReceipt, selection, onSelectItem, debug }: StudioCanvasProps & { debug: boolean }) {
   const lookdev = useControls('Lookdev', {
     render: folder({
       toneMapping: { value: 'AgX', options: Object.keys(TONE_MAPPINGS) },
@@ -75,7 +76,7 @@ function Scene({ view, reducedMotion, onSelectMonitor, onSelectReceipt, selectio
     <>
       <CameraRig view={view} reducedMotion={reducedMotion} />
       <Lighting />
-      <Blockout materials={materials} onSelectMonitor={onSelectMonitor} onSelectReceipt={onSelectReceipt} reducedMotion={reducedMotion} selection={selection} onSelectItem={onSelectItem} />
+      <Blockout materials={materials} onSelectMonitor={onSelectMonitor} onSelectLaptop={onSelectLaptop} onSelectReceipt={onSelectReceipt} reducedMotion={reducedMotion} selection={selection} onSelectItem={onSelectItem} />
       {debug && lookdev.stats && <StatsGl className={styles.stats} />}
     </>
   );

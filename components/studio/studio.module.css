@@ -50,6 +50,7 @@
 
 .navBrand {
   padding: 0.25rem 0;
+  text-decoration: none;
   border: none;
   background: none;
   color: var(--color-warm-cream);
@@ -73,6 +74,8 @@
 }
 
 .navLink {
+  display: block;
+  text-decoration: none;
   padding: 0.45rem 0.9rem;
   border: none;
   border-radius: 999px;
@@ -146,18 +149,12 @@
   gap: 1rem;
 }
 
-.hint {
-  font-family: var(--font-display);
-  font-style: italic;
-  color: var(--color-lavender);
-  opacity: 0.9;
-}
-
 /* -------------------------------------------------------------- buttons -- */
 
 .buttonPrimary,
 .buttonGhost {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   gap: 0.5rem;
   padding: 0.8rem 1.4rem;
@@ -207,6 +204,40 @@
   color: var(--color-warm-cream);
   box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.5);
   animation: panel-in 450ms 250ms ease both;
+  /* Header and Back stay put; only the body scrolls. Clears the nav bar above. */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100svh - 9rem);
+}
+
+/* Structured sections (Work, Journey). */
+.panelWide {
+  width: min(34rem, calc(100vw - 2rem));
+}
+
+.panelBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -0.75rem;
+  padding: 0 0.75rem; /* scrollbar and focus rings don't touch the content */
+}
+
+/* Eyebrow left, Back right: the way out stays in reach without taking room from the content. */
+.panelTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: -0.35rem; /* the button is taller than the eyebrow: keep the title where it was */
+}
+
+.panelBack {
+  flex-shrink: 0;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-width: 1px;
+  font-size: 0.8rem;
 }
 
 @keyframes panel-in {
@@ -232,56 +263,20 @@
   line-height: 1.15;
 }
 
+/* Focused by script when a panel opens (tabIndex -1), never by the user: no ring. */
+.panelTitle:focus {
+  outline: none;
+}
+
 .panelLead {
   opacity: 0.85;
   line-height: 1.6;
 }
 
-.panelSubtitle {
-  margin: -0.4rem 0 0.8rem;
-  font-style: italic;
-  opacity: 0.7;
-}
-
-/* Sibling notes / books: compact chips, scrollable if the list grows. */
-.itemList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  max-height: 11rem;
-  overflow-y: auto;
-  margin: 1.5rem 0 2rem;
-  padding: 0;
-  list-style: none;
-}
-
-.itemButton {
-  padding: 0.35rem 0.8rem;
-  border: 1px solid rgb(243 223 207 / 0.25);
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: background-color 200ms ease;
-}
-
-.itemButton:hover {
-  background: rgb(243 223 207 / 0.1);
-}
-
-.itemButton[aria-current='true'] {
-  border-color: var(--color-lavender);
-  background: rgb(185 154 232 / 0.25);
-}
-
 .creditList {
   display: grid;
   gap: 0.7rem;
-  max-height: min(18rem, 40vh);
-  overflow-y: auto;
-  margin: 1.25rem 0 1.75rem;
+  margin: 1.25rem 0 0;
   padding: 0 0.5rem 0 0;
   list-style: none;
   font-size: 0.9rem;
@@ -331,6 +326,225 @@
   opacity: 0.6;
 }
 
+/* ----------------------------------------------------- section content -- */
+
+.panelHeading {
+  margin: 1.75rem 0 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-lavender);
+}
+
+.bulletList {
+  display: grid;
+  gap: 0.4rem;
+  padding-left: 1.1rem;
+  line-height: 1.5;
+}
+
+.bulletList li::marker {
+  color: var(--color-lavender);
+}
+
+.cardList {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgb(243 223 207 / 0.12);
+  border-radius: 1rem;
+  background: rgb(243 223 207 / 0.04);
+  line-height: 1.5;
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  color: rgb(243 223 207 / 0.7);
+}
+
+.productList {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 0;
+}
+
+.productList dd {
+  margin: 0.3rem 0 0;
+  line-height: 1.55;
+  opacity: 0.85;
+}
+
+.inlineLink {
+  color: var(--color-lavender);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.cardLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.88rem;
+}
+
+.cardStack {
+  font-size: 0.85rem;
+  color: var(--color-lavender);
+}
+
+/* Category colors, shared by tags and timeline dots: education lavender, career peach, freelance sage. */
+:is(.tag, .timelineItem)[data-category='education'] {
+  --category: var(--color-lavender);
+}
+
+:is(.tag, .timelineItem)[data-category='career'] {
+  --category: var(--color-peach);
+}
+
+:is(.tag, .timelineItem)[data-category='freelance'] {
+  --category: var(--color-sage);
+}
+
+.tag {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid color-mix(in oklab, var(--category, var(--color-lavender)) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--category, var(--color-lavender)) 22%, transparent);
+  color: var(--color-warm-cream);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Work tabs: same pill as the nav. */
+.tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.25rem;
+  width: fit-content;
+  margin: 0.25rem 0 1.25rem;
+  padding: 0.25rem;
+  border: 1px solid rgb(243 223 207 / 0.12);
+  border-radius: 999px;
+  background: rgb(26 16 31 / 0.3);
+}
+
+.tab {
+  padding: 0.45rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-warm-cream);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: background-color 200ms ease, opacity 200ms ease;
+}
+
+.tab:hover {
+  opacity: 1;
+  background: rgb(243 223 207 / 0.08);
+}
+
+.tab[aria-selected='true'] {
+  opacity: 1;
+  background: rgb(185 154 232 / 0.3);
+}
+
+.tabPanel:focus-visible {
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+}
+
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 1.4rem;
+  margin: 0.25rem 0 0;
+  padding: 0 0 0 1.4rem;
+  list-style: none;
+}
+
+/* The line the dots sit on. */
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 0.3rem;
+  width: 1px;
+  background: rgb(243 223 207 / 0.2);
+}
+
+.timelineItem {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  line-height: 1.5;
+}
+
+.timelineItem::before {
+  content: '';
+  position: absolute;
+  top: 0.3rem;
+  left: -1.4rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--category, var(--color-lavender));
+  box-shadow: 0 0 0 3px rgb(57 38 63);
+}
+
+.timelinePlace {
+  margin-top: -0.2rem;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.timelineLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.88rem;
+}
+
+.timelineLinks a,
+.linkButton {
+  color: var(--color-lavender);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.linkButton {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
 @media (max-width: 720px) {
   /* Brand + four links no longer fit on one row; the panels' close buttons and Esc lead home. */
   .navBrand {
@@ -348,15 +562,11 @@
 }
 
 @media (max-width: 720px) {
-  .creditList {
-    max-height: 9.5rem;
-  }
-
   /* Portrait: the camera frames the room in the upper half; text docks below on a scrim. */
   .intro {
     justify-content: flex-end;
     gap: 1.5rem;
-    padding-bottom: 2.5rem;
+    padding-bottom: 3.5rem; /* room for the footer line */
     background: linear-gradient(to top, var(--color-deep-plum) 35%, rgb(57 38 63 / 0.85) 50%, transparent 65%);
   }
 
@@ -369,6 +579,8 @@
     bottom: 1rem;
     right: 1rem;
     translate: none;
+    max-height: 62svh; /* the room stays visible above */
+    padding: 1.5rem;
     animation-name: panel-in-mobile;
   }
 
@@ -402,7 +614,8 @@
   .intro,
   .buttonPrimary,
   .buttonGhost,
-  .navLink {
+  .navLink,
+  .tab {
     transition: none;
   }
 

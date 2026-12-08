@@ -1,30 +1,13 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
 import { CREDITS, CREDITS_NOTE } from '@/lib/assets';
+import { Panel } from './Panel';
 import styles from '../studio.module.css';
 
-export const CREDITS_PANEL_ID = 'credits-panel';
-
-interface CreditsPanelProps {
-  onClose: () => void;
-}
-
 /** HTML side of the receipt on the desk: the 3D model credits. */
-export function CreditsPanel({ onClose }: CreditsPanelProps) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  // Move focus into the panel so keyboard and screen-reader users land on the new content.
-  useEffect(() => {
-    headingRef.current?.focus();
-  }, []);
-
+export function CreditsPanel({ onClose }: { onClose: () => void }) {
   return (
-    <section id={CREDITS_PANEL_ID} className={styles.panel} aria-labelledby="credits-heading">
-      <p className={styles.eyebrow}>Receipt</p>
-      <h2 id="credits-heading" ref={headingRef} tabIndex={-1} className={styles.panelTitle}>
-        Made with
-      </h2>
+    <Panel eyebrow="Receipt" title="Made with" onClose={onClose}>
       <p className={styles.panelLead}>{CREDITS_NOTE}</p>
       <ul className={styles.creditList}>
         {CREDITS.map((c) => (
@@ -45,9 +28,6 @@ export function CreditsPanel({ onClose }: CreditsPanelProps) {
           </li>
         ))}
       </ul>
-      <button type="button" className={styles.buttonGhost} onClick={onClose}>
-        ← Back to the studio
-      </button>
-    </section>
+    </Panel>
   );
 }
