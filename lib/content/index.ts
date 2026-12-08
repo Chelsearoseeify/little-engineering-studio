@@ -12,5 +12,6 @@ export {
 } from './work';
 export { JOURNEY, JOURNEY_CATEGORY_LABELS, type JourneyCategory, type JourneyEntry } from './journey';
 export { SKILL_CATEGORIES, type SkillCategory } from './skills';
-export { MUG_QUIPS } from './easterEggs';
+export { MUG_QUIPS, TODO_NOTES } from './easterEggs';
+export { PHOTOS, type Photo } from './photos';
 export type { Selection } from './selection';
