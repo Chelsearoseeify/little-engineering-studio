@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { CameraControls, CameraControlsImpl } from '@react-three/drei';
-import { useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { NARROW_ASPECT, resolvePose, type ViewId } from '@/lib/camera';
 
@@ -17,6 +17,30 @@ const POLAR_RANGE = 0.12;
  */
 const ZOOM_IN_LIMIT = 0.4;
 
+/** Keyboard speeds while a key is held: radians/s for peeking, fraction of the framed distance/s for zoom. */
+const KEY_AZIMUTH_SPEED = 0.6;
+const KEY_POLAR_SPEED = 0.3;
+const KEY_ZOOM_SPEED = 0.9;
+
+type KeyAction = 'left' | 'right' | 'up' | 'down' | 'zoomIn' | 'zoomOut';
+
+/** By `KeyboardEvent.code` (layout-independent position, so WASD works on AZERTY too) … */
+const KEYS_BY_CODE: Record<string, KeyAction> = {
+  ArrowLeft: 'left',
+  KeyA: 'left',
+  ArrowRight: 'right',
+  KeyD: 'right',
+  ArrowUp: 'up',
+  KeyW: 'up',
+  ArrowDown: 'down',
+  KeyS: 'down',
+  NumpadAdd: 'zoomIn',
+  NumpadSubtract: 'zoomOut',
+};
+
+/** … and by `KeyboardEvent.key` for zoom, whose keys move around between layouts. */
+const KEYS_BY_KEY: Record<string, KeyAction> = { '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut', _: 'zoomOut' };
+
 interface CameraRigProps {
   view: ViewId;
   reducedMotion: boolean;
@@ -30,12 +54,62 @@ interface CameraRigProps {
  *   "peek" around the room, and the wheel / trackpad pinch / two-finger pinch
  *   zooms in, never out past the framed view. The page is one screen, so the
  *   wheel has nothing else to scroll.
+ * - Keyboard mirrors that in overview: hold arrows / WASD to peek, + / - to
+ *   zoom. Cmd/Ctrl/Alt combos are left alone so browser zoom keeps working.
  * - In focus views, user input is off; Back / Esc returns.
  */
 export function CameraRig({ view, reducedMotion }: CameraRigProps) {
   const controls = useRef<CameraControlsImpl>(null);
   const isFirstRun = useRef(true);
   const narrow = useThree((s) => s.size.width / s.size.height < NARROW_ASPECT);
+  /** True once the overview pose is reached and limits are locked: same gate as drag / pinch. */
+  const inputEnabled = useRef(false);
+  const held = useRef(new Set<KeyAction>());
+  /** Distance of the framed overview, so zoom speed doesn't depend on the scene's scale. */
+  const framedDistance = useRef(1);
+
+  useEffect(() => {
+    const keyAction = (e: KeyboardEvent) => KEYS_BY_CODE[e.code] ?? KEYS_BY_KEY[e.key];
+    const isTyping = (t: EventTarget | null) =>
+      t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!inputEnabled.current || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+      const action = keyAction(e);
+      if (!action) return;
+      e.preventDefault();
+      held.current.add(action);
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      const action = keyAction(e);
+      if (action) held.current.delete(action);
+    };
+    // Releasing a key while the tab is in the background never fires keyup.
+    const release = () => held.current.clear();
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', release);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', release);
+    };
+  }, []);
+
+  useFrame((_, delta) => {
+    const c = controls.current;
+    const keys = held.current;
+    if (!c || !inputEnabled.current || keys.size === 0) return;
+    const dt = Math.min(delta, 0.1); // no jump after a dropped frame
+    const axis = (neg: KeyAction, pos: KeyAction) => (keys.has(pos) ? 1 : 0) - (keys.has(neg) ? 1 : 0);
+
+    const azimuth = axis('right', 'left') * KEY_AZIMUTH_SPEED * dt;
+    const polar = axis('down', 'up') * KEY_POLAR_SPEED * dt;
+    const zoom = axis('zoomOut', 'zoomIn') * KEY_ZOOM_SPEED * framedDistance.current * dt;
+    if (azimuth || polar) c.rotate(azimuth, polar, true);
+    if (zoom) c.dolly(zoom, true);
+  });
 
   useEffect(() => {
     const c = controls.current;
@@ -70,12 +144,16 @@ export function CameraRig({ view, reducedMotion }: CameraRigProps) {
     // camera would get clamped mid-flight.
     unlockLimits(c);
     setOverviewInput(c, false);
+    inputEnabled.current = false;
+    held.current.clear();
 
     let cancelled = false;
     c.setLookAt(...pose.position, ...pose.target, animate).then(() => {
       if (cancelled || view !== 'overview') return;
       lockAroundCurrent(c);
       setOverviewInput(c, true);
+      framedDistance.current = c.distance;
+      inputEnabled.current = true;
     });
 
     return () => {
