@@ -1,13 +1,25 @@
 'use client';
 
+import { Suspense } from 'react';
+import { ASSETS } from '@/lib/assets';
 import { LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
+import { Asset } from '../Asset';
 
-/** Mouse half-sizes (m): a 6.2 × 2.9 × 10.8 cm dome. */
+/** Mouse half-sizes (m) of the placeholder: a 6.2 × 2.9 × 10.8 cm dome. */
 const MOUSE = { halfWidth: 0.031, height: 0.029, halfLength: 0.054 };
 
-/** Wireless mouse: a flattened dome (white plastic) with a scroll wheel. */
+/** Wireless mouse on the desk pad (ASSETS.mouse); the primitive dome shows while it loads. */
 export function Mouse({ m }: { m: Materials }) {
+  return (
+    <Suspense fallback={<BlockoutMouse m={m} />}>
+      <Asset spec={ASSETS.mouse} {...LAYOUT.desk.mouse} materials={m} />
+    </Suspense>
+  );
+}
+
+/** Placeholder mouse: a flattened dome (white plastic) with a scroll wheel. */
+function BlockoutMouse({ m }: { m: Materials }) {
   const { halfWidth, height, halfLength } = MOUSE;
   return (
     <group position={LAYOUT.desk.mouse.position} rotation={[0, LAYOUT.desk.mouse.rotationY, 0]}>

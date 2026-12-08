@@ -37,7 +37,7 @@ export const window = {
   },
 
   /** Plant on the sill (board x -2.22..-2.06, runs z -1.61..0.91), at its front / left-on-screen end. */
-  sillPlant: { position: [-2.14, WINDOW_SILL, 0.62] as Vec3, rotationY: 0 },
+  sillPlant: { position: [-2.14, WINDOW_SILL, -1.2] as Vec3, rotationY: 0 },
 
   /** Where the moon sits, as a direction the moonlight comes from (outside the left wall, high up). */
   moonLight: [-5, 4.5, 0.2] as Vec3,

@@ -21,5 +21,6 @@ import { wall } from './wall';
 import { window } from './window';
 
 export { DESK_MAT_THICKNESS, DESK_TOP } from './surfaces';
+export { SHELF_THICKNESS } from './wall';
 
 export const LAYOUT = { room, window, floor, desk, wall } as const;

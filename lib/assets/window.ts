@@ -16,7 +16,7 @@ export const windowAssets = {
       Mesh1_FrontColor_0: 'ceramic', // base
       Mesh2_Groundcover_Gravel_1inch_0: 'soil',
       Mesh2_Translucent_Glass_Gray_0: 'ceramic',
-      '*': 'leaf',
+      '*': 'leafDeep',
     },
     credit: {
       title: 'Indoor Plant',

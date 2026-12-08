@@ -1,7 +1,10 @@
 'use client';
 
+import { Suspense } from 'react';
+import { ASSETS } from '@/lib/assets';
 import { LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
+import { Asset } from '../Asset';
 
 const PEN_CUP = { radius: 0.036, height: 0.1 };
 
@@ -13,10 +16,20 @@ const PENS: { dir: number; tilt: number; length: number; role: 'woodDark' | 'lam
   { dir: 5.5, tilt: 0.25, length: 0.13, role: 'device' },
 ];
 
-export function PenCup({ m }: { m: Materials }) {
+/** Pen holder with markers (ASSETS.penHolder) in the desk's back-left corner; the primitive cup shows while it loads. */
+export function PenHolder({ m }: { m: Materials }) {
+  return (
+    <Suspense fallback={<BlockoutPenCup m={m} />}>
+      <Asset spec={ASSETS.penHolder} {...LAYOUT.desk.penHolder} materials={m} />
+    </Suspense>
+  );
+}
+
+/** Placeholder: a plum cup with a few pens leaning in it. */
+function BlockoutPenCup({ m }: { m: Materials }) {
   const { radius, height } = PEN_CUP;
   return (
-    <group position={LAYOUT.desk.penCup.position}>
+    <group position={LAYOUT.desk.penHolder.position}>
       <mesh position={[0, height / 2, 0]} material={m.penCup} castShadow receiveShadow>
         <cylinderGeometry args={[radius, radius * 0.92, height, 28, 1, true]} />
       </mesh>

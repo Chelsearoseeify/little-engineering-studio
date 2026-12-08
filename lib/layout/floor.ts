@@ -9,6 +9,12 @@ export const floor = {
   /** Office chair in front of the desk, turned toward the camera a little. */
   chair: { position: onFloor(0.05, -1.05), rotationY: 0.35 },
 
+  /**
+   * Tall plant in a stone pot, front-left by the window, beside the sill plant.
+   * Pot just in front of the curtain plane (x = -2.0), behind the second cushion.
+   */
+  tallPlant: { position: onFloor(-1.8, 0.72), rotationY: 0 },
+
   /** Monstera right of the desk (desk right edge x ≈ 1.01). */
   plant: { position: onFloor(1.35, -1.95) },
 
@@ -22,8 +28,15 @@ export const floor = {
    * Hanging chair by the window. `position.y` = seat bottom above the floor;
    * a rope runs from the model's hook up past the top of the frame (no ceiling is modeled).
    * rotationY -π/2 would face the window (-x); a bit less keeps it readable from the camera.
+   * Its back touches the curtain plane (x ≈ -2.0 at 0.9 m) and the floor lamp is on its
+   * other side, so it can't move; the curtains bend behind it instead. `keepOut` = sphere
+   * (world center, radius) fitted to the back of the basket, used by Curtains.tsx.
    */
-  hangingChair: { position: [-1.5, 0.35, -1.6] as Vec3, rotationY: 0.7 },
+  hangingChair: {
+    position: [-1.5, 0.35, -1.6] as Vec3,
+    rotationY: 0.7,
+    keepOut: { center: [-1.5, 0.95, -1.6] as Vec3, radius: 0.54 },
+  },
 
   /**
    * Two big floor cushions (≈85 × 86 × 22 cm) under the window, overlapping a

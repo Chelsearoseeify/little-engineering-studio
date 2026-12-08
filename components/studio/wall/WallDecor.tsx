@@ -14,7 +14,7 @@ import { StringLights } from './StringLights';
  *
  * Notes and books are clickable: hover lifts a note / slides a book out,
  * click opens it (camera moves to the pinboard / bookshelf view, HTML panel
- * shows its content — see lib/content). The open item stays lifted.
+ * shows its content — see lib/content). The open item stays out.
  */
 interface WallDecorProps {
   m: Materials;

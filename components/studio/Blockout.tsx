@@ -7,10 +7,12 @@ import type { Selection } from '@/lib/content';
 import { DESK_TOP, LAYOUT } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
 import { Asset } from './Asset';
+import { Cable } from './desk/Cable';
 import { Coffee } from './desk/Coffee';
 import { BlockoutDesk } from './desk/Desk';
 import { DeskProps } from './desk/DeskProps';
 import { Lamp } from './desk/Lamp';
+import { Laptop } from './desk/Laptop';
 import { Monitor } from './desk/Monitor';
 import { BlockoutMug } from './desk/Mug';
 import { Receipt } from './desk/Receipt';
@@ -45,7 +47,7 @@ export function Blockout({ materials, onSelectMonitor, onSelectReceipt, reducedM
       <Suspense fallback={<BlockoutDesk m={materials} />}>
         <Asset spec={ASSETS.deskSetDesk} position={LAYOUT.desk.frame.position} materials={materials} />
       </Suspense>
-      <Monitor m={materials} onSelect={onSelectMonitor} />
+      <Monitor m={materials} onSelect={onSelectMonitor} reducedMotion={reducedMotion} />
       <Suspense
         fallback={
           <RoundedBox args={[0.38, 0.02, 0.13]} radius={0.008} position={[LAYOUT.desk.keyboard.position[0], DESK_TOP + 0.01, LAYOUT.desk.keyboard.position[2]]} material={materials.plastic} castShadow />
@@ -54,8 +56,9 @@ export function Blockout({ materials, onSelectMonitor, onSelectReceipt, reducedM
         <Asset spec={ASSETS.computerKeyboard} {...LAYOUT.desk.keyboard} materials={materials} />
       </Suspense>
       <Suspense fallback={null}>
-        <Asset spec={ASSETS.laptop} {...LAYOUT.desk.laptop} materials={materials} />
+        <Laptop m={materials} />
       </Suspense>
+      <Cable m={materials} />
       <Suspense fallback={<BlockoutMug m={materials} />}>
         <Asset spec={ASSETS.coffeeMug} position={LAYOUT.desk.mug.position} materials={materials} />
         <Coffee m={materials} reducedMotion={reducedMotion} />
@@ -86,10 +89,20 @@ export function Blockout({ materials, onSelectMonitor, onSelectReceipt, reducedM
         <HangingChair m={materials} />
       </Suspense>
       <Suspense fallback={null}>
-        <Asset spec={ASSETS.rhyzomePlant} {...LAYOUT.desk.plant} materials={materials} />
+        <Asset spec={ASSETS.zzPlant} {...LAYOUT.desk.plant} materials={materials} />
       </Suspense>
       <Suspense fallback={null}>
         <Asset spec={ASSETS.indoorPlant} {...LAYOUT.window.sillPlant} materials={materials} />
+      </Suspense>
+      {/* More plants: one per Suspense so each shows as soon as it loads */}
+      <Suspense fallback={null}>
+        <Asset spec={ASSETS.smallPlant} {...LAYOUT.wall.shelfPlant} materials={materials} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Asset spec={ASSETS.pothosStand} {...LAYOUT.wall.shelfPothos} materials={materials} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Asset spec={ASSETS.tallPlant} {...LAYOUT.floor.tallPlant} materials={materials} />
       </Suspense>
     </group>
   );

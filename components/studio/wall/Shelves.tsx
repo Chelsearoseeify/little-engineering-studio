@@ -1,7 +1,7 @@
 'use client';
 
 import { RoundedBox } from '@react-three/drei';
-import { LAYOUT } from '@/lib/layout';
+import { LAYOUT, SHELF_THICKNESS } from '@/lib/layout';
 import type { Materials } from '@/lib/materials';
 import type { Vec3 } from '@/lib/math';
 import { useClickable } from '../shared/useClickable';
@@ -35,7 +35,6 @@ const STACKED_BOOKS: Book[] = [
 ];
 
 const BOOK_DEPTH = 0.14;
-const SHELF_THICKNESS = 0.03;
 
 export function Shelves({ m, selectedBook, onSelectItem }: { m: Materials; selectedBook: number; onSelectItem: ItemProps['onSelectItem'] }) {
   const { x, ys, width, depth } = LAYOUT.wall.shelves;
@@ -64,19 +63,42 @@ export function Shelves({ m, selectedBook, onSelectItem }: { m: Materials; selec
       {/* Lower shelf: a flat stack + a small vase */}
       <BookStack m={m} selectedBook={selectedBook} onSelectItem={onSelectItem} position={[-width / 2 + 0.16, ys[0] + SHELF_THICKNESS / 2, 0.005]} />
       <group position={[width / 2 - 0.12, ys[0] + SHELF_THICKNESS / 2, 0.01]}>
-        <mesh position={[0, 0.06, 0]} material={m.ceramic} castShadow>
-          <cylinderGeometry args={[0.035, 0.045, 0.12, 24]} />
-        </mesh>
-        <mesh position={[0, 0.125, 0]} material={m.ceramic}>
-          <cylinderGeometry args={[0.022, 0.03, 0.02, 24]} />
-        </mesh>
-        {/* A couple of dried stems */}
-        {[-0.25, 0.1, 0.35].map((tilt, i) => (
-          <mesh key={i} position={[Math.sin(tilt) * 0.06, 0.2, 0]} rotation={[0, 0, -tilt]} material={m.woodDark}>
-            <cylinderGeometry args={[0.003, 0.003, 0.17, 5]} />
-          </mesh>
-        ))}
+        <ReedDiffuser m={m} />
       </group>
+    </group>
+  );
+}
+
+/** Diffuser sizes (m): tapered glass body, short neck, oil fill height, reed length. */
+const DIFFUSER = { bottom: 0.045, top: 0.035, height: 0.12, neckHeight: 0.02, oilLevel: 0.07, reedLength: 0.24, reedInside: 0.09 };
+
+/**
+ * Pink glass reed diffuser: see-through body (like the water bottle) with rose
+ * oil inside, reeds dipping into it. Oil draws first, then the glass over it.
+ */
+function ReedDiffuser({ m }: { m: Materials }) {
+  const { bottom, top, height, neckHeight, oilLevel, reedLength, reedInside } = DIFFUSER;
+  // Radius of the tapered body at the oil surface.
+  const oilTop = bottom + ((top - bottom) * oilLevel) / height;
+  return (
+    <group>
+      <mesh position={[0, oilLevel / 2 + 0.002, 0]} material={m.diffuserOil} renderOrder={1}>
+        <cylinderGeometry args={[oilTop - 0.003, bottom - 0.003, oilLevel, 24]} />
+      </mesh>
+      <mesh position={[0, height / 2, 0]} material={m.roseGlass} renderOrder={2}>
+        <cylinderGeometry args={[top, bottom, height, 24]} />
+      </mesh>
+      <mesh position={[0, height + neckHeight / 2, 0]} material={m.roseGlass} renderOrder={2}>
+        <cylinderGeometry args={[0.022, 0.03, neckHeight, 24]} />
+      </mesh>
+      {/* Reeds fan out from the neck; their lower part shows through the glass, in the oil */}
+      {[-0.25, 0.1, 0.35].map((tilt, i) => (
+        <group key={i} position={[0, height, 0]} rotation={[0, 0, -tilt]}>
+          <mesh position={[0, reedLength / 2 - reedInside, 0]} material={m.woodDark}>
+            <cylinderGeometry args={[0.003, 0.003, reedLength, 5]} />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }
@@ -164,22 +186,20 @@ function BookStack({ m, position, selectedBook, onSelectItem }: BookGroupProps) 
   );
 }
 
-/** Hovered / open book: slides toward the room; upright books also lift (readable from the front). */
-const BOOK_PULL = 0.035;
-const BOOK_LIFT = 0.035;
+/** Hovered / open book: slides out toward the room, like pulling it off the shelf (about half its depth). */
+const BOOK_PULL = 0.07;
 
 function BookItem({ placed, upright, m, index, selected, onSelectItem }: ItemProps & { placed: Placed; upright: boolean }) {
   const { book, position, rotation } = placed;
   const { hovered, handlers } = useClickable(() => onSelectItem({ kind: 'book', index }));
   const active = hovered || selected;
   const pull = active ? BOOK_PULL : 0;
-  const lift = active && upright ? BOOK_LIFT : 0;
   return (
     <RoundedBox
       // Lying flat, the book's height becomes its length along x.
       args={upright ? [book.width, book.height, BOOK_DEPTH] : [book.height, book.width, BOOK_DEPTH + 0.01]}
       radius={0.004}
-      position={[position[0], position[1] + lift, position[2] + pull]}
+      position={[position[0], position[1], position[2] + pull]}
       rotation={rotation}
       material={m[book.role]}
       castShadow

@@ -6,11 +6,10 @@ import type { CameraPose, CameraView } from './types';
  */
 export const views = {
   overview: {
-    // Close, immersive framing: the arched window sits behind the intro text
-    // (arch top may crop slightly), desk and lamp fully visible on the right.
-    // Solved by projecting the arch outline and desk corners for candidate poses,
-    // valid for every desktop aspect from 4:3 to 2:1.
-    position: [3.53, 4.15, 3.47],
+    // Close, immersive framing, turned toward the window: the arch and moon sit
+    // behind the intro text, the hanging chair at the center, the desk and lamp
+    // on the right. Picked in the browser (?debug logs the pose when the camera rests).
+    position: [3.87, 2.15, 2.13],
     target: [-0.6, 1.36, -1.0],
     // Portrait: desk, lamp and part of the window in the top half, above the intro text.
     narrow: { position: [8.34, 5.28, 7.86], target: [-0.21, -0.5, -1.39] },

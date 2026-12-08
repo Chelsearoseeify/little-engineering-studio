@@ -2,6 +2,18 @@ import type { AssetSpec } from './spec';
 
 /** Furniture standing on the floor. */
 export const floorAssets = {
+  /** Tall plant in a stone pot. Simplified offline from ~93k to ~14k tris (gltf-transform simplify --ratio 0.15). */
+  tallPlant: {
+    url: '/models/stone-pot-plant.glb',
+    fit: { height: 1.0 },
+    materials: { Material_3: 'terracotta', stone: 'soil', Material_2: 'woodDark', '*': 'leafForest' },
+    credit: {
+      title: 'Plant',
+      author: 'Martin.Laberge',
+      source: 'https://sketchfab.com/3d-models/plant-527624eb804b4a54aac80f462b7779c3',
+      license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
+    },
+  },
   officeChair: {
     url: '/models/office-chair.glb',
     // Model faces +z; turn it so the seat faces the desk (LAYOUT.floor.chair adds the angle).
@@ -45,7 +57,7 @@ export const floorAssets = {
   hangingChair: {
     url: '/models/hanging-chair.glb',
     fit: { height: 2.25 },
-    materials: { Chair_Fabric: 'cushion', Bamboo: 'wood', '*': 'wood' },
+    materials: { Chair_Fabric: 'chairCushion', Bamboo: 'rattan', '*': 'rattan' },
     credit: {
       title: 'Outdoor Hanging Lounge Chair',
       author: 'Kless Gyzen',

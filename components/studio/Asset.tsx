@@ -103,7 +103,7 @@ function buildParts(scene: Object3D, spec: AssetSpec): Part[] {
   const baked: { geometry: BufferGeometry; role: MaterialRole; isBox: boolean; cutoutMap?: Texture }[] = [];
   root.traverse((obj) => {
     if (!(obj instanceof Mesh)) return;
-    const geometry = bakeGeometry(obj);
+    const geometry = bakeGeometry(obj, spec.planarUV?.includes(obj.name) ?? false);
     const material = (Array.isArray(obj.material) ? obj.material[0] : obj.material) as MeshStandardMaterial | undefined;
     const cutoutMap = spec.cutout?.includes(obj.name) ? (material?.map ?? undefined) : undefined;
     baked.push({
@@ -148,9 +148,10 @@ function buildParts(scene: Object3D, spec: AssetSpec): Part[] {
  * positions as quantized integers (meshopt / KHR_mesh_quantization); applying a
  * transform to those would clamp values, so positions are converted to floats first.
  */
-function bakeGeometry(mesh: Mesh): BufferGeometry {
+function bakeGeometry(mesh: Mesh, planarUV: boolean): BufferGeometry {
   const geometry = (mesh.geometry as BufferGeometry).clone();
   const pos = geometry.getAttribute('position');
+  if (planarUV) addPlanarUV(geometry);
   const floats = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
     floats[i * 3] = pos.getX(i);
@@ -162,6 +163,27 @@ function bakeGeometry(mesh: Mesh): BufferGeometry {
   geometry.applyMatrix4(mesh.matrixWorld);
   geometry.computeVertexNormals();
   return geometry;
+}
+
+/**
+ * UVs by planar projection in the mesh's own space (before baking, so a tilted
+ * part still maps square-on): u along the largest bounds axis, v along the
+ * second, each 0..1 over the bounds.
+ */
+function addPlanarUV(geometry: BufferGeometry) {
+  const pos = geometry.getAttribute('position');
+  geometry.computeBoundingBox();
+  const { min, max } = geometry.boundingBox!;
+  const size = [max.x - min.x, max.y - min.y, max.z - min.z];
+  const [a, b] = [0, 1, 2].sort((i, j) => size[j] - size[i]);
+  const lo = min.toArray();
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const p = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+    uv[i * 2] = (p[a] - lo[a]) / size[a];
+    uv[i * 2 + 1] = (p[b] - lo[b]) / size[b];
+  }
+  geometry.setAttribute('uv', new BufferAttribute(uv, 2));
 }
 
 function fitScale(size: Vector3, fit: AssetSpec['fit']) {

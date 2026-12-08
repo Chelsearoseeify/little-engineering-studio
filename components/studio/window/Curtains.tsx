@@ -174,6 +174,7 @@ interface ClothUniforms {
   uGlowColor: { value: Color };
   uGlowStrength: { value: number };
   uKeepOut: { value: Vector4[] };
+  uKeepOutSphere: { value: Vector4 };
 }
 
 /** The look values tweakable live in the ?debug panel (defaults in CLOTH). */
@@ -207,6 +208,7 @@ function createCloth(): Cloth {
     uGlowColor: { value: new Color(CLOTH.glowColor) },
     uGlowStrength: { value: CLOTH.glowStrength },
     uKeepOut: { value: keepOutZones() },
+    uKeepOutSphere: { value: keepOutSphere() },
   };
   const material = createClothMaterial(uniforms);
   // `energy` is what brushes add (decays over SWAY.settle); `amp` is what's shown,
@@ -251,13 +253,20 @@ function createCloth(): Cloth {
 
 /**
  * Fake collision: things the swaying cloth must not pass through, as
- * (centerX, centerZ, radius, height). Only the floor cushions for now.
+ * (centerX, centerZ, radius, height): the floor cushions. The hanging chair
+ * is a sphere instead (keepOutSphere), since it hangs off the floor.
  */
 function keepOutZones(): Vector4[] {
   const { radius, height } = LAYOUT.floor.cushionBounds;
   return LAYOUT.floor.cushions.map(({ position: [x, , z] }) => new Vector4(x, z, radius, height));
 }
 const KEEP_OUT_COUNT = LAYOUT.floor.cushions.length;
+
+/** The hanging chair's basket as (centerX, centerY, centerZ, radius). */
+function keepOutSphere(): Vector4 {
+  const { center, radius } = LAYOUT.floor.hangingChair.keepOut;
+  return new Vector4(...center, radius);
+}
 
 /** MeshStandardMaterial (so the room lights still shade it) plus the fabric tweaks above. */
 function createClothMaterial(uniforms: ClothUniforms): MeshStandardMaterial {
@@ -282,6 +291,7 @@ function createClothMaterial(uniforms: ClothUniforms): MeshStandardMaterial {
         uniform float uSway;
         uniform vec2 uHit;
         uniform vec4 uKeepOut[${KEEP_OUT_COUNT}];
+        uniform vec4 uKeepOutSphere;
         varying float vBand;
         varying float vGlow;`,
       )
@@ -309,6 +319,14 @@ function createClothMaterial(uniforms: ClothUniforms): MeshStandardMaterial {
           float inY = 1.0 - smoothstep(k.w, k.w + 0.1, transformed.y);
           float backX = k.x - sqrt(max(k.z * k.z - dz * dz, 0.0)) - 0.03;
           transformed.x = mix(transformed.x, min(transformed.x, backX), inZ * inY);
+        }
+        // Hanging chair (sphere): the cloth bends behind the basket, at rest and while swaying.
+        {
+          vec4 s = uKeepOutSphere;
+          vec2 d = transformed.yz - s.yz;
+          float inS = 1.0 - smoothstep(s.w - 0.1, s.w, length(d));
+          float backX = s.x - sqrt(max(s.w * s.w - dot(d, d), 0.0)) - 0.03;
+          transformed.x = mix(transformed.x, min(transformed.x, backX), inS);
         }`,
       );
     shader.fragmentShader = shader.fragmentShader

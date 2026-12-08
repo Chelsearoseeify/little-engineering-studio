@@ -2,6 +2,36 @@ import type { AssetSpec } from './spec';
 
 /** Models shipped in public/models but not in the scene (alternatives, removed props). Still credited: their files are served. */
 export const spareAssets = {
+  /**
+   * Not in scene: was on the top shelf, replaced by the small plant.
+   * Silver splash pothos (3D scan). Simplified offline from ~950k to ~33k tris
+   * (gltf-transform weld + simplify --ratio 0.01). The pot sits off-center:
+   * the leaves spread toward +z, so they spill over the shelf's front edge.
+   */
+  silverPothos: {
+    url: '/models/silver-pothos.glb',
+    fit: { width: 0.38 },
+    materials: { 'Material.001': 'ceramic', '*': 'leaf' },
+    credit: {
+      title: 'Silver splash Pothos',
+      author: 'Lassi Kaukonen',
+      source: 'https://sketchfab.com/3d-models/silver-splash-pothos-514c37b439914fa6985271c1c8b95811',
+      license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
+    },
+  },
+  /** Not in scene: was the desk plant, replaced by the ZZ plant. ~16k tris. */
+  rhyzomePlant: {
+    url: '/models/rhyzome-plant.glb',
+    // Source is 1.81 m tall; desk-sized. Was the desk plant, replaced by the ZZ plant.
+    fit: { height: 0.4 },
+    materials: { concrete_pot_lambert3_0: 'terracotta', '*': 'leaf' },
+    credit: {
+      title: 'Rhyzome Plant',
+      author: 'Blizzy',
+      source: 'https://sketchfab.com/3d-models/rhyzome-plant-7191a1b935ac452987866573713e4da5',
+      license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
+    },
+  },
   /** Not in scene (removed from right of the desk — didn't fit). ~17k tris. Ground disc removed offline (scripts/keep-meshes.mjs). */
   housePlant: {
     url: '/models/house-plant.glb',
@@ -96,6 +126,25 @@ export const spareAssets = {
       title: 'Computer Desk',
       author: 'felixawani',
       source: 'https://skfb.ly/6BRuF',
+      license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
+    },
+  },
+  /**
+   * Not in scene: replaced by the wireless mouse (ASSETS.mouse).
+   * Logitech M310. Both meshes were named "defaultMaterial" in the export;
+   * renamed after their parent nodes offline (scripts/name-meshes-by-parent.mjs).
+   * Real M310 ≈ 10 × 6 × 3.9 cm.
+   */
+  logitechMouse: {
+    url: '/models/mouse.glb',
+    fit: { depth: 0.1 },
+    // Model's buttons face +z; turn them toward the monitor (-z).
+    rotationY: Math.PI,
+    materials: { SM_mouseWheel_L: 'device', '*': 'whitePlastic' },
+    credit: {
+      title: 'Logitech M310 Mouse',
+      author: 'Nick Scott',
+      source: 'https://sketchfab.com/3d-models/logitech-m310-mouse-062b547dbd9a42ce94ff0c94ab9ce3af',
       license: 'CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)',
     },
   },

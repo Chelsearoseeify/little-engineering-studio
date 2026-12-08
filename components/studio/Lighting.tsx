@@ -56,8 +56,11 @@ export function Lighting() {
       lampColor: palette.amberGlow,
       lampIntensity: { value: 2.2, min: 0, max: 10, step: 0.05 },
     }),
+    screen: folder({
+      screenGlow: { value: 0.35, min: 0, max: 3, step: 0.05 },
+    }),
     floorLamp: folder({
-      floorLampIntensity: { value: 1.4, min: 0, max: 8, step: 0.05 },
+      floorLampIntensity: { value: 1.0, min: 0, max: 8, step: 0.05 },
     }),
     stringLights: folder({
       fairyIntensity: { value: 0.35, min: 0, max: 3, step: 0.05 },
@@ -108,6 +111,9 @@ export function Lighting() {
 
       {/* Warm desk lamp. No shadows: a second shadow map is the first thing perf would cut. */}
       <pointLight position={LAYOUT.desk.lamp.bulb} color={l.lampColor} intensity={l.lampIntensity} distance={4} decay={2} />
+
+      {/* Monitor screen: a faint lavender spill on the keyboard and desk, so the screen reads as lit. Shadowless. */}
+      <pointLight position={LAYOUT.desk.monitor.glow} color={palette.lavender} intensity={l.screenGlow} distance={1.2} decay={2} />
 
       {/* Floor lamp by the hanging chair. Shadowless, like the desk lamp. */}
       <pointLight position={FLOOR_LAMP_BULB} color={l.lampColor} intensity={l.floorLampIntensity} distance={3} decay={2} />
