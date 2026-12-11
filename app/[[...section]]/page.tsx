@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Studio } from '@/components/studio/Studio';
 import { STATIC_SEGMENTS, routeFromSegments, routeTitle, routeToPath } from '@/lib/routes';
@@ -43,6 +44,9 @@ export default async function Home({ params }: PageProps<'/[[...section]]'>) {
         <footer className={styles.footer}>
           <p>Glad you stopped by</p>
         </footer>
+        <Link href="/privacy" className={styles.privacyLink}>
+          Privacy
+        </Link>
       </Studio>
     </main>
   );

@@ -1,0 +1,67 @@
+.page {
+  min-height: 100dvh;
+  padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 5vw, 5rem);
+}
+
+.article {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 40rem;
+  margin-inline: auto;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.back {
+  justify-self: start;
+  font-family: var(--font-display);
+  font-style: italic;
+  opacity: 0.75;
+  text-decoration: none;
+}
+
+.back:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.header {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.85rem, 3.7vw, 2.85rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.meta {
+  font-size: 0.9rem;
+  opacity: 0.6;
+}
+
+.section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.section h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  color: var(--color-lavender);
+}
+
+.section ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.article a:not(.back) {
+  text-decoration-color: color-mix(in oklab, var(--color-lavender) 70%, transparent);
+  text-underline-offset: 0.15em;
+}

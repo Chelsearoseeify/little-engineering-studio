@@ -43,8 +43,26 @@
   opacity: 0.6;
 }
 
+/* Bottom-right corner of the viewport, mirroring the footer line on the left.
+   Fixed (the intro is only 44rem wide); it lives in the intro, so it fades out
+   with it when a panel opens. Right edge lines up with the nav. */
+.privacyLink {
+  position: fixed;
+  bottom: 1.5rem;
+  right: clamp(1.25rem, 5vw, 5rem);
+  font-size: 0.8rem;
+  opacity: 0.6;
+  text-decoration: none;
+}
+
+.privacyLink:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
 @media (max-width: 720px) {
-  .footer {
+  .footer,
+  .privacyLink {
     bottom: 1rem;
   }
 }
