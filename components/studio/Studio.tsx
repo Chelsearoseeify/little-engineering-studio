@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { IconArrowRight } from '@tabler/icons-react';
-import type { Selection } from '@/lib/content';
+import type { JourneyCategory, Selection } from '@/lib/content';
 import type { ViewId } from '@/lib/camera';
 import { DEFAULT_WORK_TAB, OVERVIEW, routeFromPath, routeTitle, routeToPath, type Route, type Section } from '@/lib/routes';
 import { CreditsPanel } from './panels/CreditsPanel';
@@ -42,6 +42,8 @@ interface StudioProps {
  */
 export function Studio({ initialRoute, children }: StudioProps) {
   const [route, setRoute] = useState<Route>(initialRoute);
+  /** Journey timeline filter, set by the category notes on the pinboard. Cleared when leaving the journey. */
+  const [journeyFilter, setJourneyFilter] = useState<JourneyCategory | null>(null);
   const reducedMotion = useReducedMotion();
   const workLinkRef = useRef<HTMLAnchorElement>(null);
   const previousSection = useRef<Section>(route.section);
@@ -56,12 +58,17 @@ export function Studio({ initialRoute, children }: StudioProps) {
     }
     const path = routeToPath(next);
     if (path !== window.location.pathname) window.history.pushState(null, '', path);
+    if (next.section !== 'journey') setJourneyFilter(null);
     setRoute(next);
   }, []);
 
   // Back / forward: the URL is the source of truth.
   useEffect(() => {
-    const onPopState = () => setRoute(routeFromPath(window.location.pathname) ?? OVERVIEW);
+    const onPopState = () => {
+      const next = routeFromPath(window.location.pathname) ?? OVERVIEW;
+      if (next.section !== 'journey') setJourneyFilter(null);
+      setRoute(next);
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -83,7 +90,18 @@ export function Studio({ initialRoute, children }: StudioProps) {
   const openCurrentWork = useCallback(() => go({ section: 'work', tab: 'current' }), [go]);
   const openSelectedWork = useCallback(() => go({ section: 'work', tab: 'selected' }), [go]);
   const openCredits = useCallback(() => go({ section: 'credits' }), [go]);
-  const openItem = useCallback((item: Selection) => go({ section: item.kind === 'note' ? 'journey' : 'skills' }), [go]);
+  // A category note filters the timeline to it; anything else on the board shows it all.
+  const openItem = useCallback(
+    (item: Selection) => {
+      if (item.kind === 'note') {
+        go({ section: 'journey' });
+        setJourneyFilter(item.category ?? null);
+      } else {
+        go({ section: 'skills' });
+      }
+    },
+    [go],
+  );
 
   // Return focus to the trigger when coming back to the overview. Done after
   // render: until then the intro is still `inert` and can't receive focus.
@@ -144,7 +162,12 @@ export function Studio({ initialRoute, children }: StudioProps) {
         <WorkPanel tab={route.tab} onTabChange={(tab) => go({ section: 'work', tab })} onClose={backToStudio} />
       )}
       {route.section === 'journey' && (
-        <JourneyPanel onOpenProject={() => go({ section: 'work', tab: 'selected' })} onClose={backToStudio} />
+        <JourneyPanel
+          filter={journeyFilter}
+          onFilterChange={setJourneyFilter}
+          onOpenProject={() => go({ section: 'work', tab: 'selected' })}
+          onClose={backToStudio}
+        />
       )}
       {route.section === 'skills' && <SkillsPanel onClose={backToStudio} />}
       {route.section === 'credits' && <CreditsPanel onClose={backToStudio} />}

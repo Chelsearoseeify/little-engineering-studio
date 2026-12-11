@@ -437,7 +437,7 @@
   text-transform: uppercase;
 }
 
-/* Work tabs: same pill as the nav. */
+/* Work tabs and Journey filters: same pill as the nav. */
 .tabs {
   display: flex;
   flex-shrink: 0;
@@ -468,7 +468,7 @@
   background: rgb(243 223 207 / 0.08);
 }
 
-.tab[aria-selected='true'] {
+.tab:is([aria-selected='true'], [aria-pressed='true']) {
   opacity: 1;
   background: rgb(185 154 232 / 0.3);
 }

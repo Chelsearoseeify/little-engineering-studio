@@ -3,7 +3,7 @@
  * chronological timeline when the pinboard (or Journey in the nav) is opened.
  * The 3D board doesn't need to follow this order; the timeline does.
  *
- * Authored newest first. PLACEHOLDER copy — replace with real entries.
+ * Authored newest first, main job on top. Source: Italian CV (2021) plus later roles.
  */
 
 export type JourneyCategory = 'education' | 'career' | 'freelance';
@@ -38,35 +38,45 @@ export const JOURNEY: JourneyEntry[] = [
     description: 'Frontend for Akamas Studio, then Akamas Vivo, and Autune, the design system they share. Details live in Current work.',
   },
   {
-    id: 'placeholder-freelance',
+    id: 'frati',
     category: 'freelance',
-    period: 'Placeholder: years',
-    title: 'Placeholder: freelance work',
-    description: 'Placeholder: what kind of work, for whom, what it taught you.',
+    period: '2024 – present',
+    title: 'Shopify developer',
+    place: 'Frati, Parma',
+    description: 'Custom features on the Frati online store, added one at a time on top of Shopify’s Dawn theme.',
     projectId: 'frati',
   },
   {
-    id: 'placeholder-career',
-    category: 'career',
-    period: 'Placeholder: years',
-    title: 'Placeholder: previous role',
-    place: 'Placeholder: company',
-    description: 'Placeholder: what you did and a milestone worth remembering.',
+    id: 'peekee',
+    category: 'freelance',
+    period: 'Jan – Jun 2021',
+    title: 'Designer and web developer',
+    place: 'Peekee',
+    description:
+      'A startup that brought farm businesses into the digital world with consulting and custom online shops for winemakers and other producers. I designed and built those shops.',
   },
   {
-    id: 'placeholder-course',
+    id: 'polimi-msc',
     category: 'education',
-    period: 'Placeholder: year',
-    title: 'Placeholder: course or certification',
-    place: 'Placeholder: provider',
-    description: 'Placeholder: why you took it and what changed after.',
+    period: '2018 – 2021',
+    title: 'MSc in Computer Science and Engineering',
+    place: 'Politecnico di Milano',
+    description: 'Master’s degree in Computer Engineering, graduated on 28 April 2021.',
   },
   {
-    id: 'placeholder-degree',
+    id: 'polimi-bsc',
     category: 'education',
-    period: 'Placeholder: years',
-    title: 'Placeholder: degree',
-    place: 'Placeholder: school',
-    description: 'Placeholder: focus, thesis or a highlight.',
+    period: '2014 – 2018',
+    title: 'BSc in Computer Engineering',
+    place: 'Politecnico di Milano',
+    description: 'Bachelor’s degree in Computer Engineering.',
+  },
+  {
+    id: 'liceo',
+    category: 'education',
+    period: '2009 – 2014',
+    title: 'Classical high school diploma',
+    place: 'Liceo Classico Carlo Alberto, Novara',
+    description: 'Diploma di maturità classica: Latin, Greek and philosophy before engineering.',
   },
 ];

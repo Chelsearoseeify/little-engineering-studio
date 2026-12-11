@@ -1,21 +1,43 @@
 'use client';
 
-import { JOURNEY, JOURNEY_CATEGORY_LABELS, findProject } from '@/lib/content';
+import { JOURNEY, JOURNEY_CATEGORY_LABELS, findProject, type JourneyCategory } from '@/lib/content';
 import { Panel } from './Panel';
 import styles from '../studio.module.css';
 
+const FILTERS: (JourneyCategory | null)[] = [null, 'career', 'freelance', 'education'];
+
 interface JourneyPanelProps {
+  /** Only this category, or everything. The pinboard's category notes set it. */
+  filter: JourneyCategory | null;
+  onFilterChange: (filter: JourneyCategory | null) => void;
   /** Contextual link to the project in Selected work, instead of repeating it here. */
   onOpenProject: () => void;
   onClose: () => void;
 }
 
-/** HTML side of the pinboard: the journey as a chronological timeline, newest first. */
-export function JourneyPanel({ onOpenProject, onClose }: JourneyPanelProps) {
+/** HTML side of the pinboard: the journey as a chronological timeline, newest first, filterable by category. */
+export function JourneyPanel({ filter, onFilterChange, onOpenProject, onClose }: JourneyPanelProps) {
+  const entries = filter ? JOURNEY.filter((entry) => entry.category === filter) : JOURNEY;
+  const filters = (
+    <div role="group" aria-label="Filter the journey" className={styles.tabs}>
+      {FILTERS.map((f) => (
+        <button
+          key={f ?? 'all'}
+          type="button"
+          aria-pressed={f === filter}
+          className={styles.tab}
+          onClick={() => onFilterChange(f)}
+        >
+          {f ? JOURNEY_CATEGORY_LABELS[f] : 'All'}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
-    <Panel eyebrow="My journey" title="How I got here" wide onClose={onClose}>
+    <Panel eyebrow="My journey" title="How I got here" wide onClose={onClose} header={filters}>
       <ol className={styles.timeline}>
-        {JOURNEY.map((entry) => {
+        {entries.map((entry) => {
           const project = entry.projectId ? findProject(entry.projectId) : undefined;
           return (
             <li key={entry.id} className={styles.timelineItem} data-category={entry.category}>
